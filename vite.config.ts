@@ -17,7 +17,7 @@ export default defineConfig({
       },
     },
   ],
-  base: '/NexusClothes/',
+  base: '/legacy/',
   build: {
     rollupOptions: {
       output: {

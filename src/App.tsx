@@ -16,7 +16,7 @@ const Auth = lazy(() => import('./pages/Auth'));
 export default function App() {
   return <LanguageProvider><AuthProvider><CartProvider>
     <ExperienceProvider>
-      <BrowserRouter basename="/NexusClothes">
+      <BrowserRouter basename="/legacy">
         <Routes>
           <Route path="/" element={<Layout />}>
             <Route index element={<Home />} />
