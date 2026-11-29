@@ -1,3 +1,4 @@
+import { BrandMark } from '../experience/BrandMark';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
@@ -57,7 +58,7 @@ export default function Auth() {
       >
         {/* Logo */}
         <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold tracking-tight">NEXUS</h1>
+          <h1 className="text-3xl font-bold tracking-tight"><BrandMark /></h1><p className="demo-note">Demo account stored in this browser.</p>
           <p className="text-gray-600 mt-2">{t('auth.welcome')}</p>
         </div>
 
@@ -65,9 +66,9 @@ export default function Auth() {
         <div className="bg-white p-8 rounded-lg shadow-sm">
           <form onSubmit={handleSubmit}>
             <div className="mb-6">
-              <label className="block text-sm font-medium mb-2">{t('auth.yourName')}</label>
+              <label htmlFor="account-name" className="block text-sm font-medium mb-2">{t('auth.yourName')}</label>
               <input
-                type="text"
+                type="text" id="account-name" autoComplete="name"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder={t('auth.enterName')}

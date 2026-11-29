@@ -5,7 +5,8 @@ export interface Product {
   price: number;
   sizes: string[];
   description: string;
-  images: string[]; // placeholder URLs
+  images: string[];
+  modelUrl?: string;
 }
 
 export interface CartItem {

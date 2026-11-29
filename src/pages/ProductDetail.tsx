@@ -1,4 +1,7 @@
-import { useState } from 'react';
+import ProductArt from '../components/products/ProductArt';
+import { ProductViewer } from '../experience/WebGL';
+import { useExperience } from '../experience/context';
+import { useEffect, useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { getProductById, products } from '../data/products';
@@ -7,8 +10,13 @@ import ProductCard from '../components/products/ProductCard';
 import { useLanguage } from '../context/LanguageContext';
 
 export default function ProductDetail() {
-  const { t } = useLanguage();
   const { id } = useParams<{ id: string }>();
+  return <ProductContent key={id} id={id} />;
+}
+
+function ProductContent({ id }: { id?: string }) {
+  const { t } = useLanguage();
+  const { play } = useExperience();
   const navigate = useNavigate();
   const { addItem } = useCart();
   
@@ -17,6 +25,12 @@ export default function ProductDetail() {
   const [quantity, setQuantity] = useState(1);
   const [selectedImage, setSelectedImage] = useState(0);
   const [showAddedMessage, setShowAddedMessage] = useState(false);
+
+  useEffect(() => {
+    if (!showAddedMessage) return;
+    const timer = window.setTimeout(() => setShowAddedMessage(false), 2000);
+    return () => clearTimeout(timer);
+  }, [showAddedMessage]);
 
   if (!product) {
     return (
@@ -42,7 +56,7 @@ export default function ProductDetail() {
     }
     addItem(product, selectedSize, quantity);
     setShowAddedMessage(true);
-    setTimeout(() => setShowAddedMessage(false), 2000);
+    play('add');
   };
 
   const handleBuyNow = () => {
@@ -51,6 +65,7 @@ export default function ProductDetail() {
       return;
     }
     addItem(product, selectedSize, quantity);
+    play('add');
     navigate('/checkout');
   };
 
@@ -80,29 +95,21 @@ export default function ProductDetail() {
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.5 }}
           >
-            {/* Main Image */}
-            <div className="aspect-[3/4] bg-gray-50 border border-gray-100 rounded-lg mb-4 flex items-center justify-center">
-              <div className="text-center">
-                <div className="w-32 h-32 bg-gray-200 rounded-lg mx-auto mb-4" />
-                <span className="text-gray-400 text-sm uppercase tracking-wider">
-                  Product Image {selectedImage + 1}
-                </span>
-              </div>
-            </div>
+            <ProductViewer model={product.modelUrl} fallback={<ProductArt product={product} view={selectedImage} />} />
 
             {/* Thumbnails */}
             <div className="grid grid-cols-4 gap-4">
               {product.images.map((_, index) => (
                 <button
                   key={index}
-                  onClick={() => setSelectedImage(index)}
+                  onClick={() => setSelectedImage(index)} aria-label={`View ${index + 1}`} aria-pressed={selectedImage === index}
                   className={`aspect-square bg-gray-50 border rounded-lg flex items-center justify-center transition-colors ${
                     selectedImage === index
                       ? 'border-black'
                       : 'border-gray-100 hover:border-gray-300'
                   }`}
                 >
-                  <div className="w-8 h-8 bg-gray-200 rounded" />
+                  <span>{index + 1}</span>
                 </button>
               ))}
             </div>
@@ -183,7 +190,7 @@ export default function ProductDetail() {
             {/* Add to Cart / Buy Now */}
             <div className="flex flex-col sm:flex-row gap-4 mb-8">
               <button
-                onClick={handleAddToCart}
+                onClick={handleAddToCart} data-cursor="ADD"
                 className="flex-1 py-4 px-8 border border-black text-black font-medium hover:bg-black hover:text-white transition-colors relative"
               >
                 {showAddedMessage ? (

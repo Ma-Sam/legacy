@@ -1,9 +1,8 @@
-import { useState, useEffect } from 'react';
+import { useState, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import ProductCard from '../components/products/ProductCard';
-import { products, getProductsByCategory } from '../data/products';
-import type { Product } from '../types';
+import { getProductsByCategory } from '../data/products';
 import { useLanguage } from '../context/LanguageContext';
 
 type SortOption = 'featured' | 'price-asc' | 'price-desc' | 'name';
@@ -13,9 +12,8 @@ export default function Shop() {
   const [searchParams, setSearchParams] = useSearchParams();
   const categoryParam = searchParams.get('category') || 'all';
   
-  const [selectedCategory, setSelectedCategory] = useState(categoryParam);
+  const selectedCategory = categoryParam;
   const [sortBy, setSortBy] = useState<SortOption>('featured');
-  const [filteredProducts, setFilteredProducts] = useState<Product[]>(products);
   const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
 
   const categories = [
@@ -26,7 +24,7 @@ export default function Shop() {
     { id: 'accessories', name: t('category.accessories') },
   ];
 
-  useEffect(() => {
+  const filteredProducts = useMemo(() => {
     let result = getProductsByCategory(selectedCategory);
 
     // Sort products
@@ -45,11 +43,10 @@ export default function Shop() {
         break;
     }
 
-    setFilteredProducts(result);
+    return result;
   }, [selectedCategory, sortBy]);
 
   const handleCategoryChange = (categoryId: string) => {
-    setSelectedCategory(categoryId);
     if (categoryId === 'all') {
       searchParams.delete('category');
     } else {
@@ -61,7 +58,7 @@ export default function Shop() {
   return (
     <div className="min-h-screen bg-white">
       {/* Header */}
-      <div className="bg-gray-50 py-16">
+      <div className="shop-header py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <motion.h1
             initial={{ opacity: 0, y: 20 }}
@@ -74,7 +71,7 @@ export default function Shop() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1 }}
-            className="mt-4 text-lg text-gray-600"
+            className="mt-4 text-lg"
           >
             {filteredProducts.length} {t('shop.products')}
           </motion.p>

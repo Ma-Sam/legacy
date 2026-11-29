@@ -35,7 +35,7 @@ export const products: Product[] = [
     category: 'shirts',
     price: 59.99,
     sizes: ['S', 'M', 'L', 'XL'],
-    description: 'Bold statement piece with exclusive Nexus artwork.',
+    description: 'Bold statement piece with exclusive LEGACY artwork.',
     images: ['placeholder', 'placeholder'],
   },
 

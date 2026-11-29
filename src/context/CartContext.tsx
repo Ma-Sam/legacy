@@ -102,6 +102,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
   );
 }
 
+// The provider and its existing public hook share the same context module.
+// eslint-disable-next-line react-refresh/only-export-components
 export function useCart() {
   const context = useContext(CartContext);
   if (!context) {

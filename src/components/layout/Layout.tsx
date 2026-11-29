@@ -1,15 +1,13 @@
 import { Outlet } from 'react-router-dom';
+import { RouteExperience } from '../../experience/RouteExperience';
 import Navbar from './Navbar';
 import Footer from './Footer';
 
 export default function Layout() {
-  return (
-    <div className="min-h-screen flex flex-col bg-white">
-      <Navbar />
-      <main className="flex-1 pt-16">
-        <Outlet />
-      </main>
-      <Footer />
-    </div>
-  );
+  return <div className="legacy-layout min-h-screen flex flex-col bg-white">
+    <a className="skip-link" href="#main-content">Skip to content</a>
+    <Navbar />
+    <RouteExperience><Outlet /></RouteExperience>
+    <Footer />
+  </div>;
 }

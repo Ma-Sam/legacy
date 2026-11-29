@@ -31,7 +31,7 @@ const sk: Record<string, string> = {
   'home.ourStory': 'NÁŠ PRÍBEH',
   'home.designedFor': 'Navrhnuté pre',
   'home.modernLiving': 'moderný život',
-  'home.aboutText1': 'V Nexus veríme v silu jednoduchosti. Každý kúsok v našej kolekcii je starostlivo navrhnutý tak, aby sa bezproblémovo začlenil do vášho každodenného života.',
+  'home.aboutText1': 'V LEGACY veríme v silu jednoduchosti. Každý kúsok v našej kolekcii je starostlivo navrhnutý tak, aby sa bezproblémovo začlenil do vášho každodenného života.',
   'home.aboutText2': 'Získavame len tie najkvalitnejšie materiály a spolupracujeme s etickými výrobcami, aby sme vytvorili oblečenie, ktoré vyzerá dobre, príjemne sa nosí a rešpektuje planétu.',
   'home.exploreCollection': 'PRESKÚMAŤ KOLEKCIU',
 
@@ -60,7 +60,7 @@ const sk: Record<string, string> = {
   // Newsletter
   'home.joinCommunity': 'PRIDAJTE SA KU KOMUNITE',
   'home.stayConnected': 'Zostaňte v kontakte',
-  'home.newsletterText': 'Prihláste sa na odber noviniek o nových príchodoch, špeciálnych ponukách a exkluzívnom obsahu zo sveta Nexus.',
+  'home.newsletterText': 'Prihláste sa na odber noviniek o nových príchodoch, špeciálnych ponukách a exkluzívnom obsahu zo sveta LEGACY.',
   'home.enterEmail': 'Zadajte váš email',
   'home.subscribe': 'Prihlásiť',
   'home.privacyAgreement': 'Prihlásením súhlasíte s našimi Zásadami ochrany osobných údajov',
@@ -202,7 +202,7 @@ const sk: Record<string, string> = {
   'product.linenSummerShirt': 'Ľanová letná košeľa',
   'product.linenSummerShirtDesc': 'Priedušná ľanová košeľa perfektná na teplé počasie. Minimalistický dizajn.',
   'product.graphicPrintTee': 'Tričko s potlačou',
-  'product.graphicPrintTeeDesc': 'Výrazný kúsok s exkluzívnou Nexus grafikou.',
+  'product.graphicPrintTeeDesc': 'Výrazný kúsok s exkluzívnou LEGACY grafikou.',
   'product.slimFitChinos': 'Slim fit chino nohavice',
   'product.slimFitChinosDesc': 'Moderné slim fit chinos s elastickým komfortom. Univerzálne do práce aj na víkend.',
   'product.wideLegTrousers': 'Nohavice so širokými nohavicami',
@@ -250,7 +250,7 @@ const en: Record<string, string> = {
   'home.ourStory': 'OUR STORY',
   'home.designedFor': 'Designed for',
   'home.modernLiving': 'Modern Living',
-  'home.aboutText1': 'At Nexus, we believe in the power of simplicity. Every piece in our collection is thoughtfully designed to blend seamlessly into your everyday life.',
+  'home.aboutText1': 'At LEGACY, we believe in the power of simplicity. Every piece in our collection is thoughtfully designed to blend seamlessly into your everyday life.',
   'home.aboutText2': 'We source only the finest materials and partner with ethical manufacturers to create clothing that looks good, feels great, and does right by the planet.',
   'home.exploreCollection': 'EXPLORE COLLECTION',
 
@@ -279,7 +279,7 @@ const en: Record<string, string> = {
   // Newsletter
   'home.joinCommunity': 'JOIN THE COMMUNITY',
   'home.stayConnected': 'Stay Connected',
-  'home.newsletterText': 'Subscribe to receive updates on new arrivals, special offers, and exclusive content from the Nexus world.',
+  'home.newsletterText': 'Subscribe to receive updates on new arrivals, special offers, and exclusive content from the LEGACY world.',
   'home.enterEmail': 'Enter your email',
   'home.subscribe': 'Subscribe',
   'home.privacyAgreement': 'By subscribing, you agree to our Privacy Policy',
@@ -421,7 +421,7 @@ const en: Record<string, string> = {
   'product.linenSummerShirt': 'Linen Summer Shirt',
   'product.linenSummerShirtDesc': 'Breathable linen shirt perfect for warm weather. Minimalist design.',
   'product.graphicPrintTee': 'Graphic Print Tee',
-  'product.graphicPrintTeeDesc': 'Bold statement piece with exclusive Nexus artwork.',
+  'product.graphicPrintTeeDesc': 'Bold statement piece with exclusive LEGACY artwork.',
   'product.slimFitChinos': 'Slim Fit Chinos',
   'product.slimFitChinosDesc': 'Modern slim fit chinos with stretch comfort. Versatile for work or weekend.',
   'product.wideLegTrousers': 'Wide Leg Trousers',
@@ -472,6 +472,8 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   );
 }
 
+// The provider and its existing public hook share the same context module.
+// eslint-disable-next-line react-refresh/only-export-components
 export function useLanguage() {
   const context = useContext(LanguageContext);
   if (!context) {

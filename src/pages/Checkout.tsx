@@ -1,14 +1,18 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useCart } from '../context/CartContext';
 import { useLanguage } from '../context/LanguageContext';
+import { useExperience } from '../experience/context';
 import type { ShippingInfo, PaymentInfo } from '../types';
 
 type CheckoutStep = 'shipping' | 'payment' | 'confirmation';
 
 export default function Checkout() {
   const { t } = useLanguage();
+  const { play } = useExperience();
+  const processingTimer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(processingTimer.current), []);
   const navigate = useNavigate();
   const { items, getSubtotal, getShipping, getTotal, clearCart } = useCart();
   const [currentStep, setCurrentStep] = useState<CheckoutStep>('shipping');
@@ -87,19 +91,18 @@ export default function Checkout() {
     }
   };
 
-  const handlePaymentSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (validatePayment()) {
-      setIsProcessing(true);
-      // Simulate payment processing
-      await new Promise((resolve) => setTimeout(resolve, 2000));
-      
-      const newOrderNumber = `NX${Date.now().toString().slice(-8)}`;
-      setOrderNumber(newOrderNumber);
+  const handlePaymentSubmit = (event: React.FormEvent) => {
+    event.preventDefault();
+    if (processingTimer.current !== undefined || !validatePayment()) return;
+    setIsProcessing(true);
+    processingTimer.current = window.setTimeout(() => {
+      processingTimer.current = undefined;
+      setOrderNumber(`LG${Date.now().toString().slice(-8)}`);
       clearCart();
       setCurrentStep('confirmation');
       setIsProcessing(false);
-    }
+      play('success');
+    }, 650);
   };
 
   const formatCardNumber = (value: string) => {
@@ -331,6 +334,7 @@ export default function Checkout() {
               className="bg-white p-8 rounded-lg shadow-sm"
             >
               <h2 className="text-2xl font-bold mb-6">{t('checkout.paymentInfo')}</h2>
+              <p className="demo-note">Demo payment. Use sample details only. No charge is made.</p>
               
               {/* Order Summary */}
               <div className="bg-gray-50 p-4 rounded-lg mb-6">

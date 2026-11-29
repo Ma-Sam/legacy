@@ -1,3 +1,4 @@
+import ProductArt from '../components/products/ProductArt';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useCart } from '../context/CartContext';
@@ -82,9 +83,9 @@ export default function Cart() {
                   <div className="md:col-span-6 flex gap-4">
                     <Link
                       to={`/product/${item.product.id}`}
-                      className="w-24 h-32 bg-gray-50 border border-gray-100 rounded-lg flex-shrink-0 flex items-center justify-center"
+                      className="cart-art w-24 h-32 flex-shrink-0" data-cursor="VIEW"
                     >
-                      <div className="w-12 h-12 bg-gray-200 rounded" />
+                      <ProductArt product={item.product} />
                     </Link>
                     <div className="flex flex-col justify-center">
                       <Link
@@ -211,7 +212,7 @@ export default function Cart() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.2 }}
-              className="bg-gray-50 p-6 rounded-lg sticky top-24"
+              className="bg-gray-50 p-6 border border-gray-200 sticky top-24"
             >
               <h2 className="text-lg font-semibold mb-6">{t('cart.orderSummary')}</h2>
 
@@ -251,17 +252,7 @@ export default function Cart() {
                 {t('cart.proceedToCheckout')}
               </Link>
 
-              <div className="mt-6 pt-6 border-t border-gray-200">
-                <p className="text-xs text-gray-500 text-center">
-                  {t('cart.secureCheckout')}
-                </p>
-                <div className="flex justify-center gap-2 mt-3">
-                  <div className="w-10 h-6 bg-gray-200 rounded" />
-                  <div className="w-10 h-6 bg-gray-200 rounded" />
-                  <div className="w-10 h-6 bg-gray-200 rounded" />
-                  <div className="w-10 h-6 bg-gray-200 rounded" />
-                </div>
-              </div>
+              <p className="demo-note">Demo checkout</p>
             </motion.div>
           </div>
         </div>

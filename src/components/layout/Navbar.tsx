@@ -1,3 +1,6 @@
+import { BrandMark } from '../../experience/BrandMark';
+import { MagneticLink } from '../../experience/Magnetic';
+import { ExperienceControls } from '../../experience/ExperienceControls';
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -22,18 +25,18 @@ export default function Navbar() {
   const isActive = (path: string) => location.pathname === path;
 
   return (
-    <nav className="fixed top-0 left-0 right-0 z-50 bg-white/80 backdrop-blur-md border-b border-gray-100">
+    <nav className="fixed top-0 left-0 right-0 z-50 legacy-nav">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
           <Link to="/" className="flex items-center">
-            <span className="text-2xl font-bold tracking-tight">NEXUS</span>
+            <BrandMark />
           </Link>
 
           {/* Desktop Navigation */}
           <div className="hidden md:flex items-center space-x-8">
             {navLinks.map((link) => (
-              <Link
+              <MagneticLink cursor={link.path === '/shop' ? 'SHOP' : 'VIEW'} aria-current={isActive(link.path) ? 'page' : undefined}
                 key={link.path}
                 to={link.path}
                 className={`text-sm font-medium transition-colors duration-200 ${
@@ -43,12 +46,13 @@ export default function Navbar() {
                 }`}
               >
                 {link.label}
-              </Link>
+              </MagneticLink>
             ))}
           </div>
 
           {/* Right Side - Cart & Auth */}
-          <div className="flex items-center space-x-4">
+          <div className="flex items-center gap-2 md:gap-4">
+            <ExperienceControls />
             {/* Language Switcher */}
             <button
               onClick={() => setLanguage(language === 'sk' ? 'en' : 'sk')}
@@ -74,7 +78,7 @@ export default function Navbar() {
             ) : (
               <Link
                 to="/auth"
-                className="hidden md:block text-sm font-medium text-gray-500 hover:text-black transition-colors"
+                className="desktop-account text-sm font-medium text-gray-500 hover:text-black transition-colors"
               >
                 {t('nav.signIn')}
               </Link>
@@ -82,7 +86,7 @@ export default function Navbar() {
 
             {/* Cart */}
             <Link
-              to="/cart"
+              to="/cart" aria-label={`${t('nav.cart')} (${cartItemCount})`}
               className="relative p-2 hover:bg-gray-100 rounded-full transition-colors"
             >
               <svg
@@ -112,8 +116,9 @@ export default function Navbar() {
 
             {/* Mobile Menu Button */}
             <button
+              type="button" aria-label={isMenuOpen ? 'Close menu' : 'Open menu'} aria-expanded={isMenuOpen}
               onClick={() => setIsMenuOpen(!isMenuOpen)}
-              className="md:hidden p-2 hover:bg-gray-100 rounded-full transition-colors"
+              className="menu-toggle p-2 hover:bg-gray-100 rounded-full transition-colors"
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -149,7 +154,7 @@ export default function Navbar() {
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
-            className="md:hidden bg-white border-t border-gray-100"
+            className="mobile-nav md:hidden bg-white border-t border-gray-100"
           >
             <div className="px-4 py-4 space-y-3">
               {navLinks.map((link) => (
