@@ -6,13 +6,11 @@ import { openingCues } from './openingScore';
 interface IntroProps {
   reduced: boolean;
   audio: AudioEngine;
-  sound: boolean;
   finish: () => void;
 }
 
-export function Intro({ reduced, audio, sound, finish }: IntroProps) {
+export function Intro({ reduced, audio, finish }: IntroProps) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const playback = useRef<{ time: () => number }>(null);
   const shader = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -28,11 +26,6 @@ export function Intro({ reduced, audio, sound, finish }: IntroProps) {
   }, []);
 
   useEffect(() => {
-    if (sound && playback.current) audio.startOpening(playback.current.time);
-    if (!sound) audio.stopOpening();
-  }, [audio, sound]);
-
-  useEffect(() => {
     const modal = dialog.current;
     if (!modal) return;
     let cancelled = false;
@@ -41,26 +34,19 @@ export function Intro({ reduced, audio, sound, finish }: IntroProps) {
     const began = performance.now();
     let disposeTicker: (() => void) | undefined;
     const time = () => Math.min(openingCues.end, (performance.now() - began) / 1000);
+    const releaseOpening = audio.registerOpening(time);
     let completed = false;
     const complete = () => {
       if (completed) return;
       completed = true;
       disposeTicker?.();
-      audio.stopOpening();
+      releaseOpening();
       modal.close();
       finish();
     };
     const phase = (name: string) => { modal.dataset.phase = name; };
     const visibility = () => {
-      if (!playback.current) return;
-      if (document.hidden) {
-        audio.stopOpening();
-      } else {
-        if (time() >= openingCues.end) { complete(); return; }
-        void audio.resume()?.then(() => {
-          if (!cancelled && !document.hidden) audio.startOpening(time);
-        });
-      }
+      if (!document.hidden && time() >= openingCues.end) complete();
     };
     const fallback = window.setTimeout(complete, openingCues.end * 1000);
     document.addEventListener('visibilitychange', visibility);
@@ -110,11 +96,9 @@ export function Intro({ reduced, audio, sound, finish }: IntroProps) {
           }
         };
         phase('darkness');
-        playback.current = { time };
         gsap.ticker.add(update);
         disposeTicker = () => gsap.ticker.remove(update);
         update();
-        audio.startOpening(time);
       }, modal);
       if (!reduced && shader.current && ('ResizeObserver' in window)) {
         void import('./openingLight').then(({ createOpeningLight }) => {
@@ -128,9 +112,8 @@ export function Intro({ reduced, audio, sound, finish }: IntroProps) {
       document.removeEventListener('visibilitychange', visibility);
       context?.revert();
       disposeTicker?.();
-      playback.current = null;
       light?.dispose();
-      audio.stopOpening();
+      releaseOpening();
     };
   }, [audio, reduced, finish]);
 

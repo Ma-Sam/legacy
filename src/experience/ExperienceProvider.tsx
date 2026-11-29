@@ -6,79 +6,83 @@ import { Intro } from './Intro';
 import { readPreference, savePreference, useMedia } from './settings';
 import { useSmoothScroll } from './SmoothScroll';
 
+const muteKey = 'legacy-mute';
+
 export function ExperienceProvider({ children }: { children: ReactNode }) {
   const reduced = useMedia('(prefers-reduced-motion: reduce)');
   const pointer = useMedia('(hover: hover) and (pointer: fine)');
   const [audio] = useState(() => new AudioEngine());
-  const [muted, updateMuted] = useState(() => readPreference('legacy-mute') === 'on');
-  const [ready, setReady] = useState(false);
+  const [muted, updateMuted] = useState(() => readPreference(muteKey) === 'on');
   const [intro, setIntro] = useState(true);
-  const consent = useRef(muted);
-  const unlocked = useRef(false);
+  const mutePreference = useRef(muted);
 
   useSmoothScroll(pointer && !reduced && !intro);
   const play = useCallback((event: Sound) => audio.play(event), [audio]);
-  const requestSound = useCallback(async () => {
-    if (consent.current || unlocked.current || document.hidden) return;
-    if (await audio.enable() && !consent.current) {
-      unlocked.current = true;
-      setReady(true);
-    }
-  }, [audio]);
   const setMuted = (value: boolean) => {
-    consent.current = value;
-    savePreference('legacy-mute', value ? 'on' : 'off');
+    mutePreference.current = value;
+    savePreference(muteKey, value ? 'on' : 'off');
+    audio.setMuted(value);
     updateMuted(value);
-    if (value) {
-      unlocked.current = false;
-      audio.mute();
-      setReady(false);
-    } else {
-      void requestSound();
-    }
   };
 
   useEffect(() => {
-    const attempt = window.setTimeout(() => void requestSound(), 0);
-    const unlock = (event: Event) => { if (event.isTrusted) void requestSound(); };
-    const visibility = () => {
-      if (document.hidden) audio.suspend();
-      else if (unlocked.current) void audio.resume();
-      else void requestSound();
+    const release = audio.attach(mutePreference.current);
+    const attempt = window.setTimeout(() => audio.activate(), 0);
+    const onPointer = (event: PointerEvent) => {
+      if (event.isTrusted && event.isPrimary
+        && (event.type === 'pointerdown' ? event.pointerType === 'mouse' && event.button === 0 : event.pointerType !== 'mouse')) {
+        audio.activate();
+      }
     };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.isTrusted && !event.repeat && !event.metaKey && !event.ctrlKey && !event.altKey) audio.activate();
+    };
+    const onTouch = (event: TouchEvent) => { if (event.isTrusted) audio.activate(); };
+    const onVisibility = () => audio.setHidden(document.hidden);
+    const onPageHide = () => audio.setHidden(true);
+    const onPageShow = () => audio.setHidden(document.hidden);
     let previous: Element | null = null;
     const control = (target: EventTarget | null) => target instanceof Element
       ? target.closest('button:not(:disabled),a[href]') : null;
     const hover = (event: PointerEvent) => {
       const next = control(event.target);
-      if (next && next !== previous && event.pointerType === 'mouse') play('hover');
+      if (next && !next.closest('[data-quiet]') && next !== previous && event.pointerType === 'mouse') play('hover');
       previous = next;
     };
     const click = (event: MouseEvent) => {
-      if (control(event.target)?.closest('[data-quiet]') === null) play('click');
+      const target = control(event.target);
+      if (target?.closest('[data-quiet]')) return;
+      if (event.isTrusted) audio.activate();
+      if (target) play('click');
     };
-    document.addEventListener('pointerdown', unlock, true);
-    document.addEventListener('pointerup', unlock, true);
-    document.addEventListener('keydown', unlock, true);
-    document.addEventListener('visibilitychange', visibility);
+    window.addEventListener('pointerdown', onPointer, true);
+    window.addEventListener('pointerup', onPointer, true);
+    window.addEventListener('keydown', onKey, true);
+    window.addEventListener('touchend', onTouch, { capture: true, passive: true });
+    window.addEventListener('click', click, true);
+    window.addEventListener('pagehide', onPageHide);
+    window.addEventListener('pageshow', onPageShow);
+    document.addEventListener('visibilitychange', onVisibility);
     document.addEventListener('pointerover', hover);
-    document.addEventListener('click', click, true);
     return () => {
       clearTimeout(attempt);
-      audio.suspend();
-      document.removeEventListener('pointerdown', unlock, true);
-      document.removeEventListener('pointerup', unlock, true);
-      document.removeEventListener('keydown', unlock, true);
-      document.removeEventListener('visibilitychange', visibility);
+      window.removeEventListener('pointerdown', onPointer, true);
+      window.removeEventListener('pointerup', onPointer, true);
+      window.removeEventListener('keydown', onKey, true);
+      window.removeEventListener('touchend', onTouch, true);
+      window.removeEventListener('click', click, true);
+      window.removeEventListener('pagehide', onPageHide);
+      window.removeEventListener('pageshow', onPageShow);
+      document.removeEventListener('visibilitychange', onVisibility);
       document.removeEventListener('pointerover', hover);
-      document.removeEventListener('click', click, true);
+      release();
     };
-  }, [audio, play, requestSound]);
+  }, [audio, play]);
 
   const finish = useCallback(() => setIntro(false), []);
   return <ExperienceContext.Provider value={{ reduced, pointer, muted, setMuted, play }}>
     {children}
     {pointer && !reduced && !intro && <Cursor />}
-    {intro && <Intro reduced={reduced} audio={audio} sound={ready} finish={finish} />}
+    {intro && <Intro reduced={reduced} audio={audio} finish={finish} />}
   </ExperienceContext.Provider>;
 }
