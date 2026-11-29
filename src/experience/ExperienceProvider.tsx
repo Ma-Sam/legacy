@@ -1,12 +1,13 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { interaction } from './interaction';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { AudioEngine, type Sound } from './audio';
 import { ExperienceContext } from './context';
-import { Cursor } from './Cursor';
 import { Intro } from './Intro';
 import { readPreference, savePreference, useMedia } from './settings';
 import { useSmoothScroll } from './SmoothScroll';
 
 const muteKey = 'legacy-mute';
+const Cursor = lazy(() => import('./Cursor').then((module) => ({ default: module.Cursor })));
 
 export function ExperienceProvider({ children }: { children: ReactNode }) {
   const reduced = useMedia('(prefers-reduced-motion: reduce)');
@@ -27,6 +28,7 @@ export function ExperienceProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const release = audio.attach(mutePreference.current);
+    const detachInteraction = interaction.attach((frame) => audio.readBands(frame));
     const attempt = window.setTimeout(() => audio.activate(), 0);
     const onPointer = (event: PointerEvent) => {
       if (event.isTrusted && event.isPrimary
@@ -75,6 +77,7 @@ export function ExperienceProvider({ children }: { children: ReactNode }) {
       window.removeEventListener('pageshow', onPageShow);
       document.removeEventListener('visibilitychange', onVisibility);
       document.removeEventListener('pointerover', hover);
+      detachInteraction();
       release();
     };
   }, [audio, play]);
@@ -82,7 +85,7 @@ export function ExperienceProvider({ children }: { children: ReactNode }) {
   const finish = useCallback(() => setIntro(false), []);
   return <ExperienceContext.Provider value={{ reduced, pointer, muted, setMuted, play }}>
     {children}
-    {pointer && !reduced && !intro && <Cursor />}
+    {pointer && !reduced && !intro && <Suspense fallback={null}><Cursor /></Suspense>}
     {intro && <Intro reduced={reduced} audio={audio} finish={finish} />}
   </ExperienceContext.Provider>;
 }

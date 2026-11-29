@@ -1,3 +1,5 @@
+import { interaction } from '../../experience/interaction';
+import type { Rack } from '../../experience/WebGL';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useLoader, useThree } from '@react-three/fiber';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -39,7 +41,42 @@ function SampleGarment() {
   </mesh>;
 }
 
-function Turntable({ model, ambient }: { model?: string; ambient: boolean }) {
+function Hanger({ rack, index }: { rack: Rack; index: number }) {
+  const hanger = useRef<Group>(null);
+  const selected = rack.selected === index;
+  const url = rack.models[index];
+  useFrame((_, delta) => {
+    if (!hanger.current) return;
+    const frame = interaction.frame;
+    hanger.current.rotation.y = MathUtils.damp(hanger.current.rotation.y,
+      selected ? .26 + (frame.pressed ? MathUtils.clamp(frame.dragX * .008, -1.4, 1.4) : 0) : -.22, 5, delta);
+    hanger.current.position.z = MathUtils.damp(hanger.current.position.z, selected ? .43 : 0, 5, delta);
+  });
+  return <group ref={hanger} position={[(index - 1) * 1.47, -.33, 0]} onClick={(event) => {
+    if (event.delta < 6) { event.stopPropagation(); rack.onSelect(index); }
+  }}>
+    <mesh position={[0, 1.18, 0]}>
+      <torusGeometry args={[.10, .019, 8, 18, Math.PI * 1.55]} />
+      <meshStandardMaterial color={selected ? '#ededed' : '#707070'} metalness={.35} />
+    </mesh>
+    <mesh position={[0, .77, 0]}>
+      <boxGeometry args={[.89, .035, .06]} /><meshStandardMaterial color={selected ? '#ededed' : '#777777'} />
+    </mesh>
+    <group scale={.56}>{url ? <Model url={url} /> : <SampleGarment />}</group>
+  </group>;
+}
+
+function ClothingRack({ rack }: { rack: Rack }) {
+  return <group>
+    <mesh position={[0, .99, 0]}><boxGeometry args={[4.65, .075, .073]} /><meshStandardMaterial color="#8a8a8a" metalness={.53} /></mesh>
+    {[-2.31, 2.31].map((x) => <mesh key={x} position={[x, -.08, 0]}>
+      <boxGeometry args={[.06, 2.21, .06]} /><meshStandardMaterial color="#727272" metalness={.53} />
+    </mesh>)}
+    {rack.models.map((_, index) => <Hanger key={index} rack={rack} index={index} />)}
+  </group>;
+}
+
+function Turntable({ model, ambient, rack }: { model?: string; ambient: boolean; rack?: Rack }) {
   const ref = useRef<Group>(null);
   const stage = useThree((state) => state.gl.domElement);
   const rotation = useRef(0.4);
@@ -77,10 +114,10 @@ function Turntable({ model, ambient }: { model?: string; ambient: boolean }) {
     const damping = 1 - Math.exp(-delta * 6);
     const progress = scrollProgress.current;
     if (keyLight.current) keyLight.current.intensity = 58 + 24 * progress;
-    ref.current.rotation.y = MathUtils.lerp(ref.current.rotation.y, rotation.current + pointer.x * 0.17 + progress * 0.2, damping);
+    ref.current.rotation.y = MathUtils.lerp(ref.current.rotation.y, (rack ? -.13 : rotation.current) + pointer.x * 0.17 + progress * 0.2, damping);
     ref.current.rotation.x = MathUtils.lerp(ref.current.rotation.x, -pointer.y * 0.13, damping);
     ref.current.position.y = Math.sin(clock.elapsedTime * 1.15) * 0.09;
-    camera.position.z = MathUtils.lerp(camera.position.z, 6.5 - progress * 0.85, damping);
+    camera.position.z = MathUtils.lerp(camera.position.z, (rack ? 7.9 : 6.5) - progress * 0.85, damping);
     camera.position.x = MathUtils.lerp(camera.position.x, pointer.x * 0.32 + (progress - 0.5) * 0.5, damping);
     camera.lookAt(0, 0, 0);
   });
@@ -90,12 +127,12 @@ function Turntable({ model, ambient }: { model?: string; ambient: boolean }) {
     <spotLight ref={keyLight} position={[3, 4, 5]} intensity={70} angle={0.55} penumbra={0.7} />
     <pointLight position={[-3, 1, -2]} intensity={26} />
     {ambient && <FloatingElements />}
-    <group ref={ref}>{model ? <Model url={model} /> : <SampleGarment />}</group>
+    <group ref={ref}>{rack ? <ClothingRack rack={rack} /> : model ? <Model url={model} /> : <SampleGarment />}</group>
   </>;
 }
 
-export default function ClothingScene({ model, ambient = false, paused = false }: {
-  model?: string; ambient?: boolean; paused?: boolean;
+export default function ClothingScene({ model, ambient = false, paused = false, rack }: {
+  model?: string; ambient?: boolean; paused?: boolean; rack?: Rack;
 }) {
   const [lost, setLost] = useState(false);
   return lost ? <p className="viewer-error" role="status">3D interrupted. The image preview is still available.</p> :
@@ -103,6 +140,6 @@ export default function ClothingScene({ model, ambient = false, paused = false }
       frameloop={paused ? 'never' : 'always'} gl={{ antialias: true, powerPreference: 'low-power' }}
       onCreated={({ gl }) => gl.domElement.addEventListener('webglcontextlost', () => setLost(true), { once: true })}>
       <color attach="background" args={['#101010']} />
-      <Turntable model={model} ambient={ambient} />
+      <Turntable model={model} ambient={ambient} rack={rack} />
     </Canvas>;
 }

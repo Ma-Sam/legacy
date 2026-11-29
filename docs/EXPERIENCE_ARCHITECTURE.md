@@ -11,3 +11,9 @@ The fullscreen menu uses a native dialog for focus containment and Escape handli
 Lenis owns smooth scrolling through one GSAP ticker. Home lazily initializes ScrollTrigger and SplitType, and disposes its context on navigation. The 3D story uses viewport activation and pauses its frame loop offscreen and in hidden tabs. Product detail still allows an explicit 3D preview. OGL image renderers load on pointer intent and fall back to static images.
 
 GitHub Pages deploys the Vite output under `/legacy/` with the React Router basename `/legacy`. Both the build and the existing workflow produce the equivalent `404.html` SPA document for deep links. GitHub Pages can return HTTP 404 while serving that document.
+
+## Phase 04 interaction layer
+
+The provider attaches the shared interaction scheduler and the post-master visual analyser. Audio activation and the destination connection keep their existing ownership. Home renders deferred viewport studies, and the cursor now loads after the opening for a fine pointer. The development-only laboratory reuses storefront components.
+
+See [Creative interaction system](CREATIVE_INTERACTION_SYSTEM.md) and [WebGL performance report](WEBGL_PERFORMANCE_REPORT.md).

@@ -14,3 +14,9 @@
 | CinematicMask | Framer Motion covers and reveals internal destination changes with the same brand mark as the loader. |
 
 The cursor is mounted for fine pointers with full motion. It follows pointer intent with inertia, attraction for magnetic controls, and labels from `data-cursor`. Native interaction remains available on touch, keyboard focus, selections and inputs. Reduced motion comes from the OS preference.
+
+## Phase 04 primitives
+
+Kinetic lines add pointer and scroll-velocity response, restrained stretch and variable weight where the font supports it. SplitType skips Arabic script, and the Arabic run carries its language and direction without added character spacing. The cursor adapts to pointer direction, and the route reveal uses a folded polygon and depth movement with the existing timing token.
+
+Spotlight, fluid, particle and cloth studies avoid interactions that convey required commerce information only by motion. The collection strip keeps native overflow with drag inertia and wrapping arrow destinations. Keyboard and touch retain the ordinary controls.

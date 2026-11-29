@@ -1,3 +1,4 @@
+import { interaction } from './interaction';
 import { useEffect, useRef } from 'react';
 import type { AudioEngine } from './audio';
 import { BrandMark } from './BrandMark';
@@ -35,12 +36,16 @@ export function Intro({ reduced, audio, finish }: IntroProps) {
     let disposeTicker: (() => void) | undefined;
     const time = () => Math.min(openingCues.end, (performance.now() - began) / 1000);
     const releaseOpening = audio.registerOpening(time);
+    const analyse = reduced ? undefined : interaction.subscribe((frame) => {
+      modal.style.setProperty('--intro-energy', (frame.bass * 14).toFixed(2) + 'px');
+    });
     let completed = false;
     const complete = () => {
       if (completed) return;
       completed = true;
       disposeTicker?.();
       releaseOpening();
+      analyse?.();
       modal.close();
       finish();
     };
@@ -114,6 +119,7 @@ export function Intro({ reduced, audio, finish }: IntroProps) {
       disposeTicker?.();
       light?.dispose();
       releaseOpening();
+      analyse?.();
     };
   }, [audio, reduced, finish]);
 

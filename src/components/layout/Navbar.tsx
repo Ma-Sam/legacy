@@ -64,7 +64,7 @@ export default function Navbar() {
   return <>
     <nav aria-label="Primary navigation" className="fixed top-0 left-0 right-0 z-50 legacy-nav phase-nav">
       <Link to="/" aria-label="LEGACY home"><BrandMark /></Link>
-      <MagneticLink to="/shop" className="phase-shop" cursor="SHOP">{t('nav.shop')}</MagneticLink>
+      <MagneticLink to="/shop" className="phase-shop" cursor="SHOP" data-cursor-preview={preview}>{t('nav.shop')}</MagneticLink>
       <div className="phase-nav-controls">
         <MuteControl />
         <button type="button" aria-label={language === 'sk' ? 'Switch to English' : 'Switch to Slovak'} onClick={() => setLanguage(language === 'sk' ? 'en' : 'sk')}>{language.toUpperCase()}</button>

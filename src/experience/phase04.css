@@ -1,0 +1,60 @@
+
+.creative-surface { position: absolute; inset: 0; overflow: hidden; isolation: isolate; }
+.study-canvas { width: 100%; height: 100%; display: block; }
+.hero-fluid { z-index: -1; pointer-events: none; opacity: .82; }
+.creative-experiment { position: relative; overflow: hidden; min-height: 240px; isolation: isolate; background: #141414; }
+.creative-spotlight { margin: 0; isolation: isolate; overflow: hidden; position: relative; aspect-ratio: 4/3; background: #151515; }
+.creative-spotlight > img { width: 100%; height: 100%; object-fit: cover; object-position: 72% 53%; }
+.creative-spotlight > img:first-child { filter: grayscale(1) brightness(.78); }
+.creative-spotlight .spotlight-layer { position: absolute; inset: 0; filter: grayscale(1) contrast(1.32) brightness(1.36); mask-image: radial-gradient(circle at var(--spot-x,67%) var(--spot-y,48%), #000 0%, #000 var(--spot-radius,18%), transparent 47%); pointer-events: none; }
+.creative-warp-grid::after { content: ''; position: absolute; inset: -22px; pointer-events: none; opacity: .16; background: repeating-linear-gradient(0deg, transparent 0 19px,#fff4 20px 21px), repeating-linear-gradient(90deg,transparent 0 19px,#fff4 20px 21px); translate: 0 clamp(-20px,var(--grid-shift,0px),20px); mask-image: linear-gradient(#000,transparent); }
+.cloth-study, .particle-editorial { display: grid; align-items: center; gap: 1.7rem; padding-block: 1.5rem; }
+.cloth-study { grid-column: 1/-1; margin-top: 2rem; border-top: 1px solid #878787; }
+.cloth-study h3 { font-size: clamp(2rem,5vw,5rem); text-transform: uppercase; letter-spacing: -.065em; line-height: .95; margin: .5rem 0 1rem; }
+.cloth-frame { min-height: clamp(235px,34vw,420px); }
+.cloth-frame::before { content: ''; position: absolute; inset: 16% 21% 14%; background: repeating-linear-gradient(90deg,transparent 0 18px,#fff4 19px 20px),repeating-linear-gradient(0deg,#797979 0 16px,#a2a2a2 17px 18px); transform: perspective(365px) rotateX(-18deg) skewY(-5deg); opacity: .63; }
+.cloth-frame:has([data-active=true])::before { display: none; }
+.cloth-frame [data-study=cloth] { touch-action: pan-y; }
+.particle-editorial { margin-top: 2rem; border-top: 1px solid #666; }
+.image-study { min-height: clamp(180px,29vw,330px); background: #080808; }
+.image-study > img { position: absolute; inset: 0; height: 100%; width: 100%; object-fit: cover; object-position: 72% 48%; opacity: .71; }
+.image-study:has([data-active=true]) > img { opacity: calc(.72 - var(--particle-mix,0) * .54); }
+.final-brand { position: relative; isolation: isolate; }
+.final-particles { z-index: -1; pointer-events: none; opacity: .69; }
+.final-particles[data-active=true] { background: #101010; opacity: calc(.24 + var(--particle-mix,0) * .44); }
+.final-brand:has([data-active=true]) .masked-text { position: relative; color: #f5f5f5; }
+.kinetic-line > span { display: inline-block; transform: skewX(var(--kinetic-skew,0deg)) scaleX(var(--kinetic-stretch,1)); letter-spacing: clamp(-.015em,var(--kinetic-space,0em),.04em); transform-origin: 12% center; }
+.kinetic-line > span:lang(ar) { letter-spacing: normal; }
+.kinetic-line > span:not(:lang(ar)) { font-variation-settings: "wght" var(--kinetic-weight,830); }
+.wardrobe { min-width: 0; }
+.wardrobe .viewer-stage { aspect-ratio: 4/3; }
+.wardrobe .viewer-stage img { width: 100%; height: 100%; object-fit: cover; object-position: 71%; }
+.wardrobe-tabs { display: flex; gap: .5rem; flex-wrap: wrap; margin: 1rem 0; }
+.wardrobe-tabs button, .wardrobe-actions select { border: 1px solid currentColor; min-height: 44px; padding: .5rem .68rem; font: .76rem var(--legacy-mono); }
+.wardrobe-tabs button[aria-pressed=true] { color: #111; background: #f5f5f5; }
+.wardrobe-actions { display: flex; gap: .75rem; flex-wrap: wrap; align-items: center; }
+.wardrobe-actions label { display: inline-flex; align-items: center; gap: .45rem; }
+.wardrobe-actions select { color: #111; background: #f5f5f5; }
+.wardrobe-detail { text-decoration: underline; min-height: 44px; }
+.wardrobe-actions > [role=status] { width: 100%; font-size: .8rem; }
+.phase-gallery-track[data-dragging] { scroll-snap-type: none; user-select: none; cursor: grabbing; }
+.phase-gallery-track[data-axis=y] { display: flex; flex-direction: column; max-height: 23rem; overscroll-behavior-y: contain; }
+.phase-gallery-track[data-axis=y] .phase-gallery-card { flex-basis: 9rem; }
+.phase-gallery-card:hover .gallery-image { perspective: 600px; }
+.phase-gallery-card:hover .gallery-image > img { transform: rotateX(4deg) rotateY(-5deg) scale(1.05); transition: transform .35s cubic-bezier(.19,1,.22,1); }
+.spatial-mask { perspective: 720px; }
+.spatial-mask::after { height: 26%; clip-path: polygon(0 0,100% 0,100% 15%,0 85%); background: #252525; pointer-events: none; }
+.spatial-mask .route-mask-brand { z-index: 1; transform-style: preserve-3d; }
+.intro-mark { filter: drop-shadow(0 0 var(--intro-energy,0px) #fff5); }
+.creative-cursor .cursor-label { position: relative; z-index: 1; transform: translate(-50%,-50%) rotate(var(--cursor-angle,0rad)) scale(var(--cursor-stretch,1), var(--cursor-squash,1)) rotate(calc(-1 * var(--cursor-angle,0rad))); }
+.creative-cursor .cursor-tail, .creative-cursor .cursor-ripple { position: absolute; inset: 0 auto auto 0; width: 25px; height: 25px; border-radius: 50%; border: 1px solid white; opacity: .48; }
+.creative-cursor .cursor-ripple { opacity: 0; translate: -50% -50%; width: 52px; height: 52px; z-index: 1; }
+.creative-cursor .cursor-preview { display: none; position: absolute; inset: 18px auto auto 18px; width: 150px; max-width: none; aspect-ratio: 4/3; object-fit: cover; object-position: 65%; filter: grayscale(1); }
+.creative-cursor[data-preview] .cursor-preview { display: block; }
+.creative-cursor[data-state=REVEAL] .cursor-label { background: transparent; color: #fff; border: 1px solid white; width: 76px; height: 76px; }
+.creative-cursor[data-state=ROTATE] .cursor-label { width: 66px; height: 66px; }
+.creative-lab > * { margin-bottom: 1.3rem; }
+.creative-lab .creative-experiment { min-height: 360px; }
+.creative-lab .phase-gallery-card { padding: 1.2rem; min-height: 110px; }
+@media (min-width: 760px) { .cloth-study, .particle-editorial { grid-template-columns: .7fr 1.3fr; } }
+@media (pointer: coarse), (prefers-reduced-motion: reduce) { .creative-spotlight .spotlight-layer, .creative-warp-grid::after { display: none; } .creative-spotlight > img:first-child { filter: grayscale(1); } }

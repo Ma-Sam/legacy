@@ -16,6 +16,23 @@ function priority(event: Sound) {
 export class AudioEngine {
   private context?: AudioContext;
   private output?: GainNode;
+  private analyser?: AnalyserNode;
+  private spectrum = new Uint8Array(128);
+  private bandLevel(start: number, end: number) {
+    let peak = 0;
+    for (let i = start; i < end; i++) peak = Math.max(peak, this.spectrum[i]);
+    return peak / 255;
+  }
+
+  readBands(frame: { bass: number; treble: number }) {
+    const enabled = this.analyser && !this.hidden && !this.muted && this.context?.state === 'running';
+    if (enabled) this.analyser?.getByteFrequencyData(this.spectrum);
+    const bass = enabled ? this.bandLevel(0, 4) : 0;
+    const treble = enabled ? this.bandLevel(5, 38) : 0;
+    frame.bass += (bass - frame.bass) * 0.19;
+    frame.treble += (treble - frame.treble) * 0.19;
+  }
+
   private score?: AudioBuffer;
   private opening?: AudioBufferSourceNode;
   private openingClock?: () => number;
@@ -45,6 +62,7 @@ export class AudioEngine {
         const context = this.context;
         context?.removeEventListener('statechange', this.onDeviceState);
         this.output?.disconnect();
+        this.analyser = undefined;
         this.context = undefined;
         this.output = undefined;
         this.score = undefined;
@@ -63,10 +81,15 @@ export class AudioEngine {
       if (!this.context || this.context.state === 'closed') {
         this.context?.removeEventListener('statechange', this.onDeviceState);
         this.output?.disconnect();
+        this.analyser = undefined;
         this.context = new Context();
         this.output = this.context.createGain();
         this.output.gain.value = masterGain;
         this.output.connect(this.context.destination);
+        this.analyser = this.context.createAnalyser();
+        this.analyser.fftSize = 256;
+        this.analyser.smoothingTimeConstant = 0.68;
+        this.output.connect(this.analyser);
         this.context.addEventListener('statechange', this.onDeviceState);
       }
       const context = this.context;

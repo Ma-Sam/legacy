@@ -5,7 +5,10 @@ import { ImageReveal, AnimatedMarquee, LiquidDistortion, MaskedText, NoiseOverla
 import { HorizontalGallery, ImageSequence, KineticTypography, MotionBlur, PinnedSection, ScrollProgress } from '../experience/StoryPrimitives';
 import { useStoryMotion } from '../experience/MotionEngine';
 import { useExperience } from '../experience/context';
-import { ProductViewer } from '../experience/WebGL';
+import { Surface } from '../experience/creative/Surface';
+import { Spotlight } from '../experience/creative/Spotlight';
+import { Wardrobe } from '../experience/creative/Wardrobe';
+import { interaction } from '../experience/interaction';
 import { BrandMark } from '../experience/BrandMark';
 import { products } from '../data/products';
 import ProductArt from '../components/products/ProductArt';
@@ -40,6 +43,19 @@ export default function Home() {
     return () => document.removeEventListener('visibilitychange', visibility);
   }, []);
 
+  useEffect(() => {
+    if (!root.current || reduced || !('IntersectionObserver' in window)) return;
+    let last = -Infinity;
+    const observe = new IntersectionObserver((entries) => {
+      if (!entries.some((entry) => entry.isIntersecting) || !interaction.frame.scrollDirection || document.hidden) return;
+      if (performance.now() - last < 2100) return;
+      last = performance.now();
+      play('collection');
+    }, { threshold: 0.55 });
+    for (const node of root.current.querySelectorAll('#collections, #lookbook, #drop')) observe.observe(node);
+    return () => observe.disconnect();
+  }, [play, reduced]);
+
   const aimLight = (event: PointerEvent<HTMLElement>) => {
     if (reduced || !pointer || event.pointerType === 'touch') return;
     const target = event.currentTarget;
@@ -54,7 +70,7 @@ export default function Home() {
       <picture className="hero-photo"><source media="(max-width: 760px)" srcSet={small} />
         <img src={campaign} alt={editorialAlt} fetchPriority="high" width="1536" height="1024" data-parallax />
       </picture>
-      <div className="hero-light" aria-hidden="true" /><NoiseOverlay />
+      <div className="hero-light" aria-hidden="true" /><Surface study="fluid" className="hero-fluid" /><NoiseOverlay />
       <div className="hero-inner">
         <p className="eyebrow">Independent streetwear / Drop 01</p>
         <h1><MaskedText><BrandMark /></MaskedText></h1>
@@ -73,8 +89,8 @@ export default function Home() {
       <p className="eyebrow">The collection</p><h2><TextReveal>Find your layer.</TextReveal></h2>
       <HorizontalGallery>
         {featured.map((product, index) => <MagneticLink key={product.id} to={`/shop?category=${product.category}`}
-          className="phase-gallery-card" cursor="SHOP">
-          <div className={`gallery-image gallery-crop-${index}`}>
+          className="phase-gallery-card" cursor="SHOP" data-cursor-preview={index === 0 ? small : undefined}>
+          <div className={`gallery-image gallery-crop-${index}`} data-cursor={index === 0 ? "ZOOM" : undefined}>
             {index === 0 ? <img src={small} alt={editorialAlt} loading="lazy" width="780" height="520" /> : <ProductArt product={product} />}
           </div>
           <span className="gallery-caption"><small>{String(index + 1).padStart(2, '0')}</small>{t(`category.${product.category}`)} <span aria-hidden="true">↗</span></span>
@@ -85,12 +101,17 @@ export default function Home() {
     <section className="story-section phase-details" id="details">
       <div><p className="eyebrow">The details / Campaign study</p><h2><TextReveal>Form in focus.</TextReveal></h2>
         <p>A closer crop of the campaign silhouette. Fabric, stitching, and construction photography will accompany the official product imagery.</p></div>
-      <ImageReveal><MotionBlur><div className="detail-crop"><img src={campaign} alt="Campaign image cropped to show the jacket silhouette" loading="lazy" width="1536" height="1024" data-zoom /></div></MotionBlur></ImageReveal>
+      <ImageReveal><MotionBlur><Spotlight image={campaign} alt="Campaign jacket silhouette" grid /></MotionBlur></ImageReveal>
+      <div className="cloth-study">
+        <div><p className="eyebrow">Material experiment</p><h3>Cloth under tension.</h3>
+          <p>Drag the mesh to pull the fabric study. It settles under its own weight when released.</p></div>
+        <div className="creative-experiment cloth-frame"><Surface study="cloth" label="Experimental cloth mesh" /></div>
+      </div>
     </section>
 
     <section className="story-section showcase" id="motion">
-      <div><p className="eyebrow">The motion / 3D study</p><h2><TextReveal>Study in form.</TextReveal></h2><p>Drag the sample to explore volume and silhouette.</p></div>
-      <ProductViewer ambient auto fallback={<img src={small} alt={editorialAlt} loading="lazy" width="780" height="520" />} />
+      <div><p className="eyebrow">The motion / 3D study</p><h2><TextReveal>Study in form.</TextReveal></h2><p>Select a hanger, then drag to rotate it. Choose a catalog size below to add the selected piece.</p></div>
+      <Wardrobe fallback={small} />
     </section>
 
     <section className="story-section lookbook" id="lookbook">
@@ -107,6 +128,12 @@ export default function Home() {
             onClick={() => { setLook(index); play('product'); }}>{item.title}</button>)}
           <p>Campaign edit. Discover related catalog pieces.</p>
           <MagneticLink to={`/product/${current.product.id}`} className="legacy-cta light" cursor="VIEW" arrow>{current.product.name}</MagneticLink>
+        </div>
+      </div>
+      <div className="particle-editorial">
+        <div><p className="eyebrow">Image in motion</p><p>The campaign dissolves into a field of light as you scroll.</p></div>
+        <div className="creative-experiment image-study" data-cursor="REVEAL">
+          <img src={small} alt="" loading="lazy" width="780" height="520" /><Surface study="image" source={small} />
         </div>
       </div>
     </section>
@@ -141,7 +168,7 @@ export default function Home() {
           <MagneticButton className="legacy-cta" type="submit" arrow>{t('home.subscribe')}</MagneticButton></div>
         <p role="status">{subscribed ? 'Demo signup complete. No email was sent.' : 'Demo newsletter signup'}</p>
       </form>
-      <div className="final-brand"><MaskedText><BrandMark /></MaskedText></div>
+      <div className="final-brand"><Surface study="mark" className="final-particles" /><MaskedText><BrandMark /></MaskedText></div>
     </section>
   </div>;
 }

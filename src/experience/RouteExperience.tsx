@@ -52,11 +52,15 @@ export function RouteExperience({ children }: { children: ReactNode }) {
 }
 
 export function CinematicMask({ label }: { label: string }) {
-  return <motion.div className="route-mask" aria-hidden="true"
-    initial={{ clipPath: 'inset(0% 0% 0% 0%)' }}
-    animate={{ clipPath: ['inset(0% 0% 0% 0%)', 'inset(0% 0% 0% 0%)', 'inset(0% 0% 100% 0%)'] }}
+  return <motion.div className="route-mask spatial-mask" aria-hidden="true"
+    initial={{ clipPath: 'polygon(0 0,100% 0,100% 100%,72% 100%,46% 100%,23% 100%,0 100%)' }}
+    animate={{ clipPath: [
+      'polygon(0 0,100% 0,100% 100%,72% 100%,46% 100%,23% 100%,0 100%)',
+      'polygon(0 0,100% 0,100% 55%,72% 66%,46% 60%,23% 45%,0 48%)',
+      'polygon(0 0,100% 0,100% 0,72% 0,46% 0,23% 0,0 0)',
+    ] }}
     transition={{ duration: motionTokens.mask, times: [0, 0.23, 1], ease: [...motionTokens.easing] }}>
-    <motion.div className="route-mask-brand" initial={{ y: 24, opacity: 0.4 }} animate={{ y: 0, opacity: 1 }}
+    <motion.div className="route-mask-brand" initial={{ y: 44, rotateX: -24, scale: 0.91, opacity: 0.45 }} animate={{ y: 0, rotateX: 0, scale: 1, opacity: 1 }}
       transition={{ duration: motionTokens.quick }}><BrandMark /><span>{label}</span></motion.div>
   </motion.div>;
 }

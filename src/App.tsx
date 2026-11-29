@@ -6,6 +6,7 @@ import { LanguageProvider } from './context/LanguageContext';
 import Layout from './components/layout/Layout';
 import { ExperienceProvider } from './experience/ExperienceProvider';
 
+const CreativeLab = import.meta.env.DEV ? lazy(() => import('./pages/CreativeLab')) : null;
 const Home = lazy(() => import('./pages/Home'));
 const Shop = lazy(() => import('./pages/Shop'));
 const ProductDetail = lazy(() => import('./pages/ProductDetail'));
@@ -20,6 +21,7 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Layout />}>
             <Route index element={<Home />} />
+            {CreativeLab && <Route path="__lab" element={<CreativeLab />} /> }
             <Route path="shop" element={<Shop />} />
             <Route path="product/:id" element={<ProductDetail />} />
             <Route path="cart" element={<Cart />} />

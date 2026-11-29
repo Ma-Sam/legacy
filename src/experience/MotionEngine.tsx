@@ -15,7 +15,9 @@ export function useStoryMotion(root: RefObject<HTMLElement | null>) {
         if (cancelled) return;
         gsap.registerPlugin(ScrollTrigger);
         const disconnect = connectScrollTracking(() => ScrollTrigger.update());
-        const split = new SplitType(Array.from(scope.querySelectorAll<HTMLElement>('[data-split]')), { types: 'words,chars' });
+        const safeSplit = Array.from(scope.querySelectorAll<HTMLElement>('[data-split]'))
+          .filter((node) => !/\p{Script=Arabic}/u.test(node.textContent ?? ''));
+        const split = new SplitType(safeSplit, { types: 'words,chars' });
         const media = gsap.matchMedia();
         const context = gsap.context(() => {
           for (const element of scope.querySelectorAll('[data-reveal]')) {
@@ -26,7 +28,9 @@ export function useStoryMotion(root: RefObject<HTMLElement | null>) {
             });
           }
           for (const line of scope.querySelectorAll('[data-kinetic]')) {
-            gsap.from(line.querySelectorAll('.char'), {
+            const chars = line.querySelectorAll('.char');
+            if (!chars.length) continue;
+            gsap.from(chars, {
               yPercent: 110, opacity: 0.4, scale: 0.9, stagger: motion.stagger,
               scrollTrigger: { trigger: line, scrub: motion.scrub, start: 'top 94%', end: 'top 56%' },
             });
@@ -53,7 +57,7 @@ export function useStoryMotion(root: RefObject<HTMLElement | null>) {
             ScrollTrigger.create({
               trigger: chapter, start: 'top top+=64',
               end: () => `+=${Math.max(480, overflow())}`, pin: true, invalidateOnRefresh: true,
-              onUpdate: ({ progress }) => { gallery.scrollLeft = progress * overflow(); },
+              onUpdate: ({ progress }) => { if (!gallery.hasAttribute('data-dragging')) gallery.scrollLeft = progress * overflow(); },
             });
             return () => { delete chapter.dataset.scrollLinked; };
           });

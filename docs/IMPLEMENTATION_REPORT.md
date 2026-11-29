@@ -32,3 +32,21 @@ Edge with software WebGL verified the full-motion opening shader, viewport activ
 - Fullscreen navigation and route entry use branded masks. A separate outgoing route animation is represented by the branded loading state when a destination chunk suspends.
 - The lookbook uses multiple crops of the supplied generated campaign and links to related catalog pieces.
 - Authentication, checkout and the newsletter remain demos. There is no live payment, order fulfillment or mailing-list submission.
+
+## Phase 04 creative interaction update
+
+The homepage now includes a shared input and audio-reactivity scheduler, elastic preview cursor, OGL flow field, cloth and particle studies, pointer spotlight, draggable collection strip, and catalog-connected 3D wardrobe. The three hanger controls stay available with static media when the GPU study is unavailable. The developer lab is excluded from the production module graph.
+
+- Production build and lint passed. The production dependency audit returned zero findings. The build emitted no oversized-chunk warnings.
+- Desktop Edge verified the first-visit opening, GPU fluid readback, cursor preview, kinetic text, gallery drag, nonzero cloth deformation, R3F rack, wardrobe size add, image and fallback logo particles, spatial route mask, and demo checkout through confirmation.
+- Reduced-motion touch emulation verified static fallbacks, mobile menu and lookbook navigation, and native gallery overflow. The desktop and mobile runs reported no uncaught runtime errors. The developer lab verified reusable cloth switching, vertical overflow and Arabic text kept intact alongside Latin character splitting.
+- The entry is 394.38 kB minified and 128.90 kB gzip. Cache-disabled transfer was 461,430 bytes through the desktop opening and 739,376 bytes through the tested story and checkout flow. The software WebGL sample returned 57 frame callbacks in two seconds with a 76.4 ms p95 interval. See [WebGL performance](WEBGL_PERFORMANCE_REPORT.md) for context.
+- The previously deployed audio fix was rechecked on the public site before the visual analyser was integrated. Post-master RMS measured 0.145 for the opening and 0.047 for the menu after trusted activation.
+
+### Partial and asset-dependent work
+
+- The fluid is a small advection and diffusion study. The particles use Canvas 2D, and full-resolution GPU particle morphing is outside this implementation.
+- The storefront gallery uses finite native overflow with wrapping controls. The vertical configuration is demonstrated in the lab. The images are crops from the currently supplied campaign.
+- The wardrobe shows sample geometry and catalog sizes. Verified garment GLBs, color data and original brand mark are pending. The rack selection and rotation are interactive, with no assembly of verified garment components.
+- The route reveal uses a folded mask and depth animation. Outgoing navigation retains the existing branded loading state. A liquid simulation between live outgoing and incoming pages is outside this implementation.
+- Demo authentication, checkout and newsletter behavior remain in place.
