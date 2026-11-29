@@ -18,14 +18,7 @@ body { background: #f5f5f5; }
 .legacy-footer small { display: block; padding-top: 2rem; border-top: 1px solid #515151; margin-top: 2rem; color: #bdbdbd; }
 .legacy-footer .brand-name { font-size: clamp(2rem, 6vw, 5rem); }
 .legacy-footer .brand-mark { max-height: 5rem; }
-.experience-controls { position: relative; font: .75rem var(--legacy-mono); }
-.experience-controls summary { cursor: pointer; list-style: none; gap: .35rem; padding: 0 .35rem; }
-.experience-controls > div { position: absolute; top: 100%; right: 0; width: min(13rem, 75vw); display: grid; gap: .6rem; background: #111; color: white; padding: 1rem; }
-.experience-controls label { display: grid; gap: .3rem; }
-.experience-controls input { width: 100%; accent-color: white; }
-.experience-controls button { text-align: left; border-bottom: 1px solid #666; }
-.sound-label { display: none; }
-@media (min-width: 768px) { .legacy-nav .desktop-account, .sound-label { display: inline-flex; } }
+@media (min-width: 768px) { .legacy-nav .desktop-account { display: inline-flex; } }
 .legacy-intro { position: fixed; inset: 0; margin: 0; max-width: none; max-height: none; width: 100%; height: 100%; color: white; background: transparent; }
 .legacy-intro::backdrop { background: transparent; }
 .intro-frame { position: absolute; inset: 0; isolation: isolate; overflow: hidden; display: grid; place-items: center; background: #000; }
@@ -42,15 +35,6 @@ body { background: #f5f5f5; }
 .intro-grain { inset: -12%; opacity: .12; background-size: 210px 210px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.89' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); animation: opening-grain .45s steps(1, end) infinite; }
 @keyframes opening-grain { 20% { transform: translate(6%, -5%); } 40% { transform: translate(-5%, 3%); } 60% { transform: translate(3%, 6%); } 80% { transform: translate(-4%, -4%); } }
 .legacy-intro[data-reduced=true] :is(.intro-grain, .intro-streaks, .intro-shader) { display: none; }
-.intro-actions { position: absolute; z-index: 1; left: var(--legacy-edge); right: var(--legacy-edge); bottom: max(1.15rem, env(safe-area-inset-bottom)); display: flex; align-items: center; flex-wrap: wrap; gap: .45rem .8rem; font: 700 .72rem var(--legacy-mono); letter-spacing: .05em; }
-.intro-actions button, .intro-volume { min-height: 44px; padding: .6rem .85rem; background: #111; border: 1px solid #696969; color: white; text-transform: uppercase; }
-.intro-actions button:hover { background: #363636; }
-.intro-actions .intro-sound { background: #f5f5f5; color: #000; }
-.intro-actions .intro-sound:hover { background: #d4d4d4; }
-.intro-actions .intro-skip { margin-left: auto; }
-.intro-volume { display: flex; align-items: center; gap: .6rem; }
-.intro-volume input { width: clamp(3rem, 13vw, 6rem); accent-color: #fff; }
-@media (max-width: 500px) { .intro-actions .intro-skip { margin-left: 0; } }
 .route-mask { position: fixed; inset: 0; display: grid; place-items: center; z-index: 70; pointer-events: none; background: #000; color: white; font-size: clamp(3rem, 14vw, 12rem); }
 .route-mask .brand-mark { max-height: 12vh; }
 .route-loading { padding: 4rem var(--legacy-edge); }
@@ -165,8 +149,6 @@ body { background: #f5f5f5; }
 .newsletter form > div { display: flex; gap: .5rem; flex-wrap: wrap; }
 .newsletter input { border: 1px solid #aaa; padding: .8rem; flex: 1; min-width: 12rem; }
 .newsletter form p { font-size: .83rem; color: #555; }
-[data-effects=off] :is(.masked-text > span, .story-marquee div) { animation: none; }
-[data-effects=off] :is(.image-distortion img, .magnetic-inner) { transition: none; transform: none; scale: 1; translate: none; }
 @media (min-width: 760px) {
   .collection, .showcase, .newsletter { grid-template-columns: 1fr 1fr; }
   .lookbook-content { grid-template-columns: 3fr 1fr; }
@@ -188,7 +170,6 @@ body { background: #f5f5f5; }
 .demo-note { margin-block: .65rem 1.15rem; color: #444; font-size: .875rem; }
 .viewer-stage > .product-art { aspect-ratio: 4/5; }
 .viewer + div { margin-top: 1rem; }
-[data-effects=off] .effect-rgb img + img { opacity: 0; }
 body:has(.legacy-intro[open]) .legacy-hero .masked-text > span { animation-play-state: paused; }
 @media (min-width: 960px) { .lookbook-content { min-height: min(56vw, 76vh); } }
 

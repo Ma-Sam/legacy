@@ -1,15 +1,13 @@
 # LEGACY experience architecture
 
-`ExperienceProvider` sits above the router under the existing language, authentication and cart providers. Route changes preserve these providers. The app keeps the `/NexusClothes/` base. Vite emits a copy of the built shell as `404.html` so GitHub Pages can render direct product links. GitHub Pages may still send HTTP 404 for a valid deep link served through that fallback.
+`ExperienceProvider` is mounted once above React Router and beneath the existing language, account and cart providers. It mounts the cinematic opening on every new document. Route navigation keeps the provider alive. There are no standard experience settings or opening playback controls.
 
-- `settings.ts` reads input capabilities, reduced motion and saved preferences. The header exposes sound, volume, effects and intro replay.
-- `Cursor.tsx` interpolates pointer input on demand and resolves labels from `data-cursor` and `data-cursor-label`. Use `data-native-cursor` for copy and controls that need the platform pointer.
-- `Magnetic.tsx` provides native buttons and router links with pointer-driven inner movement.
-- `Intro.tsx` runs a five-second GSAP timeline in a native modal dialog. The sequence auto-plays once per session and can be skipped or replayed. The reduced-motion sequence uses static artwork and short opacity fades. `openingLight.ts` renders a low-resolution WebGL light layer behind the logo, with CSS grain and streaks available independently.
-- `audio.ts` owns both the storefront cues and the stereo opening score synthesized by `openingScore.ts`. A saved opt-in permits an autoplay attempt, while the Enable Sound control supplies a user gesture when required. The audio buffer starts at the current timeline position. Replay resets the score and visuals to zero. Backgrounding pauses the opening and suspends audio.
-- `SmoothScroll.ts` owns the single Lenis instance and GSAP ticker connection. `MotionEngine.tsx` loads ScrollTrigger and SplitType on capable desktop devices and scopes animation cleanup to Home. Touch scrolling stays native.
-- `RouteExperience.tsx` owns Suspense, route masks, focus, and in-memory back/forward scroll positions. Query-only storefront updates retain their current position.
-- `Effects.tsx` provides accessible text and image treatments. The OGL displacement renderer loads only after pointer intent and releases GPU resources when unmounted.
-- `WebGL.tsx` retains static imagery and loads the R3F scene on request. The turntable accepts a model URL, caps DPR, pauses offscreen and shows a fallback if WebGL fails.
+The opening uses a five-second monotonic clock shared by GSAP and the synthesized Web Audio score. A separate deadline closes the native dialog even if a dynamic import or visual asset fails. The light layer is optional and follows the same clock. Reduced-motion visitors receive a static opening with opacity fades. The route remains accessible when audio or graphics are unavailable.
 
-Run `npm install` and `npm run dev` from the repository. Open the base path printed by Vite. Build with `npm run build` and serve `dist` under the configured base path.
+The single AudioEngine attempts playback by default, honors the persisted mute flag, and retries on trusted pointer or key events if needed. It starts the opening buffer at the elapsed position and prevents duplicate sources. The global mute button exposes its toggle state through `aria-pressed`. The engine suspends on hidden documents and preserves conservative gain and hover throttling.
+
+The fullscreen menu uses a native dialog for focus containment and Escape handling, CSS masks for entry and exit, and real router links. The cursor moves into the native dialog's top layer while it is open. Route masks and loaders use the original-brand component. Scroll positions are keyed to history entries.
+
+Lenis owns smooth scrolling through one GSAP ticker. Home lazily initializes ScrollTrigger and SplitType, and disposes its context on navigation. The 3D story uses viewport activation and pauses its frame loop offscreen and in hidden tabs. Product detail still allows an explicit 3D preview. OGL image renderers load on pointer intent and fall back to static images.
+
+GitHub Pages deploys the Vite output under `/legacy/` with the React Router basename `/legacy`. Both the build and the existing workflow produce the equivalent `404.html` SPA document for deep links. GitHub Pages can return HTTP 404 while serving that document.

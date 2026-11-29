@@ -1,6 +1,7 @@
 import { connectScrollTracking } from './SmoothScroll';
 import { useEffect, type RefObject } from 'react';
 import { useExperience } from './context';
+import { motionTokens as motion } from './motionTokens';
 
 export function useStoryMotion(root: RefObject<HTMLElement | null>) {
   const { reduced, pointer } = useExperience();
@@ -14,35 +15,51 @@ export function useStoryMotion(root: RefObject<HTMLElement | null>) {
         if (cancelled) return;
         gsap.registerPlugin(ScrollTrigger);
         const disconnect = connectScrollTracking(() => ScrollTrigger.update());
-        const split = new SplitType(Array.from(scope.querySelectorAll<HTMLElement>('[data-split]')), { types: 'words' });
+        const split = new SplitType(Array.from(scope.querySelectorAll<HTMLElement>('[data-split]')), { types: 'words,chars' });
+        const media = gsap.matchMedia();
         const context = gsap.context(() => {
           for (const element of scope.querySelectorAll('[data-reveal]')) {
             const pieces = element.querySelectorAll('.word');
             gsap.from(pieces.length ? pieces : element, {
-              y: 36, opacity: 0, duration: 0.62, stagger: 0.05,
+              y: 30, opacity: 0.25, duration: motion.reveal, ease: motion.easeName, stagger: motion.stagger,
               scrollTrigger: { trigger: element, start: 'top 89%', once: true },
             });
           }
-          for (const element of scope.querySelectorAll('[data-parallax]')) {
-            gsap.fromTo(element, { yPercent: -5 }, { yPercent: 5, ease: 'none',
-              scrollTrigger: { trigger: element, scrub: true, start: 'top bottom', end: 'bottom top' } });
+          for (const line of scope.querySelectorAll('[data-kinetic]')) {
+            gsap.from(line.querySelectorAll('.char'), {
+              yPercent: 110, opacity: 0.4, scale: 0.9, stagger: motion.stagger,
+              scrollTrigger: { trigger: line, scrub: motion.scrub, start: 'top 94%', end: 'top 56%' },
+            });
           }
-          const lookbook = scope.querySelector<HTMLElement>('.lookbook');
-          if (lookbook && matchMedia('(min-width: 960px) and (min-height: 740px)').matches) {
-            ScrollTrigger.create({ trigger: lookbook, start: 'top top+=64', end: '+=200',
-              pin: lookbook, pinSpacing: true });
+          for (const element of scope.querySelectorAll('[data-parallax],[data-zoom]')) {
+            const zoom = element.hasAttribute('data-zoom');
+            gsap.fromTo(element, zoom ? { scale: 1.18 } : { yPercent: -motion.parallax },
+              { ...(zoom ? { scale: 1.02 } : { yPercent: motion.parallax }), ease: 'none',
+                scrollTrigger: { trigger: element, scrub: motion.scrub, start: 'top bottom', end: 'bottom top' } });
           }
-          const gallery = scope.querySelector<HTMLElement>('.gallery-track');
-          if (gallery) {
-            const cards = gallery.querySelectorAll('.gallery-card');
-            gsap.from(cards, { x: 26, stagger: 0.08, duration: 0.6,
-              scrollTrigger: { trigger: gallery, start: 'top 85%', once: true } });
-          }
-          const progress = scope.querySelector('[data-story-progress]');
-          gsap.fromTo(progress, { scaleX: 0 }, { scaleX: 1, ease: 'none',
+          const blur = scope.querySelector('[data-motion-blur]');
+          if (blur) gsap.fromTo(blur, { filter: 'blur(1.4px)' }, { filter: 'blur(0px)', ease: 'none',
+            scrollTrigger: { trigger: blur, scrub: motion.scrub, start: 'top 100%', end: 'top 67%' } });
+          const bar = scope.querySelector('[data-story-progress]');
+          if (bar) gsap.to(bar, { scaleX: 1, ease: 'none',
             scrollTrigger: { trigger: scope, start: 'top top', end: 'bottom bottom', scrub: true } });
+          const chapter = scope.querySelector<HTMLElement>('[data-pin-gallery]');
+          const gallery = chapter?.querySelector<HTMLElement>('[data-gallery-track]');
+          if (!chapter || !gallery) return;
+          media.add('(min-width: 1000px) and (min-height: 730px)', () => {
+            const overflow = () => gallery.scrollWidth - gallery.clientWidth;
+            if (overflow() < 24) return;
+            chapter.dataset.scrollLinked = 'true';
+            ScrollTrigger.create({
+              trigger: chapter, start: 'top top+=64',
+              end: () => `+=${Math.max(480, overflow())}`, pin: true, invalidateOnRefresh: true,
+              onUpdate: ({ progress }) => { gallery.scrollLeft = progress * overflow(); },
+            });
+            return () => { delete chapter.dataset.scrollLinked; };
+          });
         }, scope);
         cleanup = () => {
+          media.revert();
           context.revert();
           split.revert();
           disconnect();

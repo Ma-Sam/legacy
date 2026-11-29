@@ -4,14 +4,9 @@ import type { Sound } from './audio';
 interface Experience {
   reduced: boolean;
   pointer: boolean;
-  sound: boolean;
-  volume: number;
-  effects: boolean;
-  setEffects: (value: boolean) => void;
-  setSound: (value: boolean) => void;
-  setVolume: (value: number) => void;
+  muted: boolean;
+  setMuted: (muted: boolean) => void;
   play: (event: Sound) => void;
-  replay: () => void;
 }
 
 export const ExperienceContext = createContext<Experience | null>(null);

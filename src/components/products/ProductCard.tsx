@@ -24,12 +24,12 @@ export default function ProductCard({ product }: { product: Product; index?: num
       <div className="product-title"><h3>{product.name}</h3><span>${product.price.toFixed(2)}</span></div>
       <p>{t(`category.${product.category}`)}</p>
     </Link>
-    <MagneticButton className="product-quick" cursor="ADD" aria-expanded={product.sizes.length > 1 ? open : undefined}
+    <MagneticButton className="product-quick" cursor="ADD TO BAG" aria-expanded={product.sizes.length > 1 ? open : undefined}
       onClick={() => product.sizes.length === 1 ? add(product.sizes[0]) : setOpen(!open)}>
       {open ? t('product.selectSize') : t('product.addToCart')}
     </MagneticButton>
     {open && <div className="product-sizes" role="group" aria-label={t('product.selectSize')}>
-      {product.sizes.map((size) => <button key={size} type="button" data-cursor="ADD" onClick={() => add(size)}>{size}</button>)}
+      {product.sizes.map((size) => <button key={size} type="button" data-cursor="ADD TO BAG" onClick={() => add(size)}>{size}</button>)}
     </div>}
     <p className="product-status" role="status">{added > 0 && `${t('product.addedToCart')} (${added})`}</p>
   </article>;

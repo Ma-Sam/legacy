@@ -17,8 +17,8 @@ function canUseWebGL() {
   return supported;
 }
 
-export function ProductViewer({ model, fallback, ambient = false, compact = false }: {
-  model?: string; fallback: ReactNode; ambient?: boolean; compact?: boolean;
+export function ProductViewer({ model, fallback, ambient = false, compact = false, auto = false }: {
+  model?: string; fallback: ReactNode; ambient?: boolean; compact?: boolean; auto?: boolean;
 }) {
   const { reduced } = useExperience();
   const host = useRef<HTMLDivElement>(null);
@@ -32,10 +32,13 @@ export function ProductViewer({ model, fallback, ambient = false, compact = fals
     if (!('IntersectionObserver' in window)) {
       return () => document.removeEventListener('visibilitychange', update);
     }
-    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting));
+    const observer = new IntersectionObserver(([entry]) => {
+      setVisible(entry.isIntersecting);
+      if (entry.isIntersecting && auto && !reduced && !document.hidden) setActive(canUseWebGL());
+    });
     if (host.current) observer.observe(host.current);
     return () => { observer.disconnect(); document.removeEventListener('visibilitychange', update); };
-  }, []);
+  }, [auto, reduced]);
   return <div className={compact ? "viewer viewer-compact" : "viewer"} ref={host}>
     <div className="viewer-stage" data-cursor={active ? 'DRAG' : 'PLAY'} hidden={compact && !active}>
       {fallback}
@@ -47,7 +50,7 @@ export function ProductViewer({ model, fallback, ambient = false, compact = fals
         </ErrorBoundary>
       </div>}
     </div>
-    {!reduced && <button type="button" className="legacy-cta" aria-pressed={active} data-cursor="PLAY" onClick={() => {
+    {!auto && !reduced && <button type="button" className="legacy-cta" aria-pressed={active} data-cursor="PLAY" onClick={() => {
       if (active) setActive(false);
       else if (canUseWebGL()) setActive(true);
       else setUnavailable(true);

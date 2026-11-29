@@ -1,204 +1,106 @@
-import { BrandMark } from '../../experience/BrandMark';
-import { MagneticLink } from '../../experience/Magnetic';
-import { ExperienceControls } from '../../experience/ExperienceControls';
-import { useState } from 'react';
+import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
+import { BrandMark } from '../../experience/BrandMark';
+import { MagneticButton, MagneticLink } from '../../experience/Magnetic';
+import { MuteControl } from '../../experience/ExperienceControls';
+import { useExperience } from '../../experience/context';
 import { useCart } from '../../context/CartContext';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 
+const preview = import.meta.env.BASE_URL + 'campaign-small.webp';
+
+function sameTab(event: MouseEvent) {
+  return event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
+}
+
 export default function Navbar() {
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const opener = useRef<HTMLButtonElement>(null);
+  const timer = useRef<number | undefined>(undefined);
+  const [open, setOpen] = useState(false);
+  const [closing, setClosing] = useState(false);
+  const [active, setActive] = useState(0);
+  const { reduced, play } = useExperience();
   const location = useLocation();
   const { items } = useCart();
   const { user, logout } = useAuth();
   const { language, setLanguage, t } = useLanguage();
-
-  const cartItemCount = items.reduce((sum, item) => sum + item.quantity, 0);
-
-  const navLinks = [
-    { path: '/', label: t('nav.home') },
-    { path: '/shop', label: t('nav.shop') },
+  const count = items.reduce((sum, item) => sum + item.quantity, 0);
+  const links = [
+    ['/', t('nav.home')], ['/shop', t('nav.shop')], ['/#collections', 'Collections'],
+    ['/#lookbook', 'Lookbook'], ['/#about', 'About LEGACY'], ['/cart', t('nav.cart')],
+    ['/auth', user ? user.name : t('nav.signIn')],
   ];
 
-  const isActive = (path: string) => location.pathname === path;
+  useEffect(() => () => clearTimeout(timer.current), []);
 
-  return (
-    <nav className="fixed top-0 left-0 right-0 z-50 legacy-nav">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16">
-          {/* Logo */}
-          <Link to="/" className="flex items-center">
-            <BrandMark />
-          </Link>
+  const close = (immediate = false) => {
+    if (!dialog.current?.open || (closing && !immediate)) return;
+    play('menu-close');
+    const finish = () => {
+      dialog.current?.close();
+      setOpen(false);
+      setClosing(false);
+      if (!immediate) opener.current?.focus();
+    };
+    clearTimeout(timer.current);
+    if (immediate || reduced) finish();
+    else {
+      setClosing(true);
+      timer.current = window.setTimeout(finish, 300);
+    }
+  };
 
-          {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center space-x-8">
-            {navLinks.map((link) => (
-              <MagneticLink cursor={link.path === '/shop' ? 'SHOP' : 'VIEW'} aria-current={isActive(link.path) ? 'page' : undefined}
-                key={link.path}
-                to={link.path}
-                className={`text-sm font-medium transition-colors duration-200 ${
-                  isActive(link.path)
-                    ? 'text-black'
-                    : 'text-gray-500 hover:text-black'
-                }`}
-              >
-                {link.label}
-              </MagneticLink>
-            ))}
-          </div>
+  useEffect(() => {
+    const closeOnHistory = () => {
+      clearTimeout(timer.current);
+      dialog.current?.close();
+    };
+    window.addEventListener('popstate', closeOnHistory);
+    return () => window.removeEventListener('popstate', closeOnHistory);
+  }, []);
 
-          {/* Right Side - Cart & Auth */}
-          <div className="flex items-center gap-2 md:gap-4">
-            <ExperienceControls />
-            {/* Language Switcher */}
-            <button
-              onClick={() => setLanguage(language === 'sk' ? 'en' : 'sk')}
-              className="flex items-center gap-1.5 px-2 py-1 text-sm font-medium text-gray-600 hover:text-black transition-colors border border-gray-200 rounded-md hover:border-gray-400"
-              title={language === 'sk' ? 'Switch to English' : 'Prepnúť na slovenčinu'}
-            >
-              <span className={language === 'sk' ? 'font-bold text-black' : ''}>SK</span>
-              <span className="text-gray-300">/</span>
-              <span className={language === 'en' ? 'font-bold text-black' : ''}>EN</span>
-            </button>
-
-            {/* User Menu */}
-            {user ? (
-              <div className="hidden md:flex items-center space-x-4">
-                <span className="text-sm font-medium text-black">{t('nav.greeting')} {user.name}!</span>
-                <button
-                  onClick={logout}
-                  className="text-sm text-gray-500 hover:text-black transition-colors"
-                >
-                  {t('nav.signOut')}
-                </button>
-              </div>
-            ) : (
-              <Link
-                to="/auth"
-                className="desktop-account text-sm font-medium text-gray-500 hover:text-black transition-colors"
-              >
-                {t('nav.signIn')}
-              </Link>
-            )}
-
-            {/* Cart */}
-            <Link
-              to="/cart" aria-label={`${t('nav.cart')} (${cartItemCount})`}
-              className="relative p-2 hover:bg-gray-100 rounded-full transition-colors"
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                fill="none"
-                viewBox="0 0 24 24"
-                strokeWidth={1.5}
-                stroke="currentColor"
-                className="w-6 h-6"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M15.75 10.5V6a3.75 3.75 0 10-7.5 0v4.5m11.356-1.993l1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 01-1.12-1.243l1.264-12A1.125 1.125 0 015.513 7.5h12.974c.576 0 1.059.435 1.119 1.007zM8.625 10.5a.375.375 0 11-.75 0 .375.375 0 01.75 0zm7.5 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z"
-                />
-              </svg>
-              {cartItemCount > 0 && (
-                <motion.span
-                  initial={{ scale: 0 }}
-                  animate={{ scale: 1 }}
-                  className="absolute -top-1 -right-1 bg-black text-white text-xs w-5 h-5 rounded-full flex items-center justify-center"
-                >
-                  {cartItemCount}
-                </motion.span>
-              )}
-            </Link>
-
-            {/* Mobile Menu Button */}
-            <button
-              type="button" aria-label={isMenuOpen ? 'Close menu' : 'Open menu'} aria-expanded={isMenuOpen}
-              onClick={() => setIsMenuOpen(!isMenuOpen)}
-              className="menu-toggle p-2 hover:bg-gray-100 rounded-full transition-colors"
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                fill="none"
-                viewBox="0 0 24 24"
-                strokeWidth={1.5}
-                stroke="currentColor"
-                className="w-6 h-6"
-              >
-                {isMenuOpen ? (
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M6 18L18 6M6 6l12 12"
-                  />
-                ) : (
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"
-                  />
-                )}
-              </svg>
-            </button>
-          </div>
-        </div>
+  return <>
+    <nav aria-label="Primary navigation" className="fixed top-0 left-0 right-0 z-50 legacy-nav phase-nav">
+      <Link to="/" aria-label="LEGACY home"><BrandMark /></Link>
+      <MagneticLink to="/shop" className="phase-shop" cursor="SHOP">{t('nav.shop')}</MagneticLink>
+      <div className="phase-nav-controls">
+        <MuteControl />
+        <button type="button" aria-label={language === 'sk' ? 'Switch to English' : 'Switch to Slovak'} onClick={() => setLanguage(language === 'sk' ? 'en' : 'sk')}>{language.toUpperCase()}</button>
+        <Link to="/cart" aria-label={`${t('nav.cart')} (${count})`}>{t('nav.cart')} ({count})</Link>
+        <button ref={opener} type="button" data-cursor="EXPLORE" aria-expanded={open} aria-controls="full-navigation" onClick={() => {
+          dialog.current?.showModal();
+          setActive(0);
+          setOpen(true);
+          play('menu-open');
+        }}>Menu <span aria-hidden="true">+</span></button>
       </div>
-
-      {/* Mobile Menu */}
-      <AnimatePresence>
-        {isMenuOpen && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
-            className="mobile-nav md:hidden bg-white border-t border-gray-100"
-          >
-            <div className="px-4 py-4 space-y-3">
-              {navLinks.map((link) => (
-                <Link
-                  key={link.path}
-                  to={link.path}
-                  onClick={() => setIsMenuOpen(false)}
-                  className={`block py-2 text-sm font-medium ${
-                    isActive(link.path)
-                      ? 'text-black'
-                      : 'text-gray-500'
-                  }`}
-                >
-                  {link.label}
-                </Link>
-              ))}
-              <div className="pt-3 border-t border-gray-100">
-                {user ? (
-                  <>
-                    <p className="text-sm font-medium text-black py-2">{t('nav.greeting')} {user.name}!</p>
-                    <button
-                      onClick={() => {
-                        logout();
-                        setIsMenuOpen(false);
-                      }}
-                      className="block py-2 text-sm text-gray-500"
-                    >
-                      {t('nav.signOut')}
-                    </button>
-                  </>
-                ) : (
-                  <Link
-                    to="/auth"
-                    onClick={() => setIsMenuOpen(false)}
-                    className="block py-2 text-sm font-medium text-gray-500"
-                  >
-                    {t('nav.signIn')}
-                  </Link>
-                )}
-              </div>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
     </nav>
-  );
+    <dialog id="full-navigation" ref={dialog} className="full-navigation" aria-label="LEGACY menu"
+      data-closing={closing} data-lenis-prevent data-cursor-surface
+      onClose={() => { setOpen(false); setClosing(false); }}
+      onCancel={(event) => { event.preventDefault(); close(); }}>
+      <div className="full-menu-head">
+        <Link to="/" aria-label="LEGACY home" onClick={(event) => { if (sameTab(event)) close(true); }}><BrandMark /></Link>
+        <MagneticButton cursor="CLOSE" autoFocus onClick={() => close()}>Close <span aria-hidden="true">×</span></MagneticButton>
+      </div>
+      <div className="full-menu-grid">
+        <nav aria-label="Storefront destinations">
+          {links.map(([to, label], index) => <MagneticLink key={to} className="full-menu-link"
+            style={{ '--menu-order': index } as React.CSSProperties} to={to}
+            cursor={to === '/shop' ? 'SHOP' : 'VIEW'} aria-current={location.pathname + location.hash === to ? 'page' : undefined}
+            onFocus={() => setActive(index)} onPointerEnter={() => setActive(index)}
+            onClick={(event) => { if (sameTab(event)) close(true); }}>
+            <small aria-hidden="true">{String(index + 1).padStart(2, '0')}</small> {label}
+          </MagneticLink>)}
+          {user && <button className="full-menu-logout" onClick={() => { logout(); close(); }}>{t('nav.signOut')}</button>}
+        </nav>
+        {open && <figure className="full-menu-preview" aria-hidden="true" data-preview={active}>
+          <img src={preview} alt="" width="780" height="520" />
+          <figcaption>{links[active][1]}</figcaption>
+        </figure>}
+      </div>
+    </dialog>
+  </>;
 }

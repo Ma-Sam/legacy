@@ -7,7 +7,7 @@ export function MaskedText({ children }: { children: ReactNode }) {
 export function TextReveal({ children }: { children: ReactNode }) {
   return <span data-reveal className="text-reveal">{children}</span>;
 }
-export function SplitTextAnimation({ text }: { text: string }) {
+export function SplitText({ text }: { text: string }) {
   return <span className="text-reveal" aria-label={text}><span aria-hidden="true" data-split data-reveal>{text}</span></span>;
 }
 export function ScrambleText({ text }: { text: string }) {
@@ -35,7 +35,7 @@ export function ScrambleText({ text }: { text: string }) {
   }, [text, reduced]);
   return <span aria-label={text}><span ref={ref} aria-hidden="true">{text}</span></span>;
 }
-export function Marquee({ text }: { text: string }) {
+export function AnimatedMarquee({ text }: { text: string }) {
   return <div className="story-marquee"><span className="sr-only">{text}</span><div aria-hidden="true">
     {Array.from({ length: 4 }, (_, index) => <span key={index}>{text} <i>✳</i></span>)}
   </div></div>;

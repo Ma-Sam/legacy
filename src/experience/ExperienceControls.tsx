@@ -1,14 +1,12 @@
 import { useExperience } from './context';
 
-export function ExperienceControls() {
-  const { sound, volume, setSound, setVolume, effects, setEffects, replay } = useExperience();
-  return <details className="experience-controls">
-    <summary aria-label="Experience settings"><span aria-hidden="true">{sound ? '◖))' : '◖×'}</span> <span className="sound-label">{sound ? 'Sound on' : 'Sound off'}</span></summary>
-    <div>
-      <button type="button" aria-pressed={sound} onClick={() => setSound(!sound)}>Sound {sound ? 'on' : 'off'}</button>
-      <label>Volume <input type="range" min="0" max="1" step="0.05" value={volume} onChange={(event) => setVolume(Number(event.target.value))} /></label>
-      <button type="button" aria-pressed={effects} onClick={() => setEffects(!effects)}>Effects {effects ? 'on' : 'off'}</button>
-      <button type="button" onClick={replay}>Replay intro</button>
-    </div>
-  </details>;
+export function MuteControl() {
+  const { muted, setMuted } = useExperience();
+  return <button type="button" className="legacy-mute" aria-label="Mute sound" aria-pressed={muted}
+    title={muted ? 'Unmute sound' : 'Mute sound'} data-quiet onClick={() => setMuted(!muted)}>
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+      <path d="M3 9v6h4l5 4V5L7 9H3Z" />
+      {muted ? <path d="m16 9 5 6m0-6-5 6" /> : <path d="M16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14" />}
+    </svg>
+  </button>;
 }

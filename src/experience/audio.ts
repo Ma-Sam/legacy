@@ -1,8 +1,9 @@
 import { synthesizeOpening, openingCues } from './openingScore';
 
-export type Sound = 'hover' | 'click' | 'route' | 'collection' | 'add' | 'success';
+export type Sound = 'menu-open' | 'menu-close' | 'product' | 'hover' | 'click' | 'route' | 'collection' | 'add' | 'success';
 
 const tones: Record<Sound, [number, number, number]> = {
+  'menu-open': [92, 144, 0.22], 'menu-close': [144, 54, 0.21], product: [122, 188, 0.16],
   hover: [430, 164, 0.035],
   click: [174, 62, 0.08], route: [76, 40, 0.28], collection: [116, 62, 0.17],
   add: [96, 192, 0.2], success: [130, 260, 0.24],
@@ -15,7 +16,7 @@ export class AudioEngine {
   private lastHover = 0;
   private voiceUntil = 0;
   private enabled = false;
-  private volume = 0.45;
+  private volume = 0.31;
   private opening?: AudioBufferSourceNode;
   private score?: AudioBuffer;
   private soundRequest = 0;
@@ -64,7 +65,7 @@ export class AudioEngine {
   startOpening(readOffset: () => number) {
     const ctx = this.context;
     if (!this.enabled || !ctx || ctx.state !== 'running' || !this.output || document.hidden) return;
-    this.stopOpening();
+    if (this.opening) return;
     this.score ??= synthesizeOpening(ctx);
     const offset = Math.max(0, readOffset());
     if (offset >= openingCues.end) return;

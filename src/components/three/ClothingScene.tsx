@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useLoader, useThree } from '@react-three/fiber';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { Box3, MathUtils, Shape, Vector3, type Group } from 'three';
+import { Box3, MathUtils, Shape, Vector3, type Group, type SpotLight } from 'three';
 import FloatingElements from './FloatingElements';
 
 function Model({ url }: { url: string }) {
@@ -43,8 +43,17 @@ function Turntable({ model, ambient }: { model?: string; ambient: boolean }) {
   const ref = useRef<Group>(null);
   const stage = useThree((state) => state.gl.domElement);
   const rotation = useRef(0.4);
+  const scrollProgress = useRef(0);
+  const keyLight = useRef<SpotLight>(null);
   useEffect(() => {
     let last: number | undefined;
+    const measure = () => {
+      const bounds = stage.getBoundingClientRect();
+      scrollProgress.current = MathUtils.clamp((innerHeight - bounds.top) / (innerHeight + bounds.height), 0, 1);
+    };
+    measure();
+    addEventListener('scroll', measure, { passive: true });
+    addEventListener('resize', measure);
     const down = (event: PointerEvent) => { last = event.clientX; stage.setPointerCapture(event.pointerId); };
     const move = (event: PointerEvent) => {
       if (last === undefined) return;
@@ -56,6 +65,8 @@ function Turntable({ model, ambient }: { model?: string; ambient: boolean }) {
     stage.addEventListener('pointermove', move);
     stage.addEventListener('lostpointercapture', up);
     return () => {
+      removeEventListener('scroll', measure);
+      removeEventListener('resize', measure);
       stage.removeEventListener('pointerdown', down);
       stage.removeEventListener('pointermove', move);
       stage.removeEventListener('lostpointercapture', up);
@@ -64,16 +75,19 @@ function Turntable({ model, ambient }: { model?: string; ambient: boolean }) {
   useFrame(({ pointer, clock, camera }, delta) => {
     if (!ref.current) return;
     const damping = 1 - Math.exp(-delta * 6);
-    const progress = Math.max(0, Math.min(1, (window.innerHeight - stage.getBoundingClientRect().top) / window.innerHeight));
+    const progress = scrollProgress.current;
+    if (keyLight.current) keyLight.current.intensity = 58 + 24 * progress;
     ref.current.rotation.y = MathUtils.lerp(ref.current.rotation.y, rotation.current + pointer.x * 0.17 + progress * 0.2, damping);
     ref.current.rotation.x = MathUtils.lerp(ref.current.rotation.x, -pointer.y * 0.13, damping);
     ref.current.position.y = Math.sin(clock.elapsedTime * 1.15) * 0.09;
-    camera.position.z = MathUtils.lerp(camera.position.z, 6.3 - progress * 0.55, damping);
+    camera.position.z = MathUtils.lerp(camera.position.z, 6.5 - progress * 0.85, damping);
+    camera.position.x = MathUtils.lerp(camera.position.x, pointer.x * 0.32 + (progress - 0.5) * 0.5, damping);
+    camera.lookAt(0, 0, 0);
   });
   return <>
     <fog attach="fog" args={['#101010', 6, 16]} />
     <ambientLight intensity={1} />
-    <spotLight position={[3, 4, 5]} intensity={70} angle={0.55} penumbra={0.7} />
+    <spotLight ref={keyLight} position={[3, 4, 5]} intensity={70} angle={0.55} penumbra={0.7} />
     <pointLight position={[-3, 1, -2]} intensity={26} />
     {ambient && <FloatingElements />}
     <group ref={ref}>{model ? <Model url={model} /> : <SampleGarment />}</group>
@@ -85,7 +99,7 @@ export default function ClothingScene({ model, ambient = false, paused = false }
 }) {
   const [lost, setLost] = useState(false);
   return lost ? <p className="viewer-error" role="status">3D interrupted. The image preview is still available.</p> :
-    <Canvas camera={{ position: [0, 0, 6.3], fov: 38 }} dpr={[1, 1.5]}
+    <Canvas camera={{ position: [0, 0, 6.3], fov: 38 }} dpr={[1, 1.35]}
       frameloop={paused ? 'never' : 'always'} gl={{ antialias: true, powerPreference: 'low-power' }}
       onCreated={({ gl }) => gl.domElement.addEventListener('webglcontextlost', () => setLost(true), { once: true })}>
       <color attach="background" args={['#101010']} />

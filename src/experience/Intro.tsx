@@ -2,22 +2,17 @@ import { useEffect, useRef } from 'react';
 import type { AudioEngine } from './audio';
 import { BrandMark } from './BrandMark';
 import { openingCues } from './openingScore';
-import { readPreference } from './settings';
 
 interface IntroProps {
   reduced: boolean;
   audio: AudioEngine;
   sound: boolean;
-  setSound: (enabled: boolean) => void;
-  requestSound: () => Promise<boolean>;
-  volume: number;
-  setVolume: (volume: number) => void;
   finish: () => void;
 }
 
-export function Intro({ reduced, audio, sound, setSound, requestSound, volume, setVolume, finish }: IntroProps) {
+export function Intro({ reduced, audio, sound, finish }: IntroProps) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const playback = useRef<{ time: () => number; restart: () => void }>(null);
+  const playback = useRef<{ time: () => number }>(null);
   const shader = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -33,10 +28,6 @@ export function Intro({ reduced, audio, sound, setSound, requestSound, volume, s
   }, []);
 
   useEffect(() => {
-    if (readPreference('legacy-sound') === 'on') void requestSound();
-  }, [requestSound]);
-
-  useEffect(() => {
     if (sound && playback.current) audio.startOpening(playback.current.time);
     if (!sound) audio.stopOpening();
   }, [audio, sound]);
@@ -47,11 +38,14 @@ export function Intro({ reduced, audio, sound, setSound, requestSound, volume, s
     let cancelled = false;
     let context: gsap.Context | undefined;
     let light: ReturnType<typeof import('./openingLight')['createOpeningLight']>;
-    let position = 0;
-    let began: number | undefined;
+    const began = performance.now();
     let disposeTicker: (() => void) | undefined;
-    const time = () => Math.min(openingCues.end, position + (began === undefined ? 0 : (performance.now() - began) / 1000));
+    const time = () => Math.min(openingCues.end, (performance.now() - began) / 1000);
+    let completed = false;
     const complete = () => {
+      if (completed) return;
+      completed = true;
+      disposeTicker?.();
       audio.stopOpening();
       modal.close();
       finish();
@@ -60,21 +54,18 @@ export function Intro({ reduced, audio, sound, setSound, requestSound, volume, s
     const visibility = () => {
       if (!playback.current) return;
       if (document.hidden) {
-        position = time();
-        began = undefined;
         audio.stopOpening();
       } else {
-        began ??= performance.now();
+        if (time() >= openingCues.end) { complete(); return; }
         void audio.resume()?.then(() => {
           if (!cancelled && !document.hidden) audio.startOpening(time);
         });
       }
     };
-    const fallback = window.setTimeout(complete, 7000);
+    const fallback = window.setTimeout(complete, openingCues.end * 1000);
     document.addEventListener('visibilitychange', visibility);
     void import('gsap').then(({ gsap }) => {
-      if (cancelled) return;
-      clearTimeout(fallback);
+      if (cancelled || completed) return;
       context = gsap.context(() => {
         let lastShaderFrame = -1;
         const sequence = gsap.timeline({
@@ -108,10 +99,9 @@ export function Intro({ reduced, audio, sound, setSound, requestSound, volume, s
           sequence.to('.intro-mark', { opacity: 1, duration: 0.18 }, openingCues.impact)
             .to('.intro-frame', { opacity: 0, duration: 0.22 }, openingCues.end - 0.22);
         }
-        sequence.set('.intro-title', { opacity: 1 }, openingCues.campaign)
-          .to('.intro-actions', { opacity: 0, duration: 0.2 }, openingCues.end - 0.2);
+        sequence.set('.intro-title', { opacity: 1 }, openingCues.campaign);
         const update = () => {
-          if (began === undefined || document.hidden) return;
+          if (completed || document.hidden) return;
           const elapsed = time();
           sequence.totalTime(elapsed, false);
           if (elapsed >= openingCues.end) {
@@ -119,18 +109,12 @@ export function Intro({ reduced, audio, sound, setSound, requestSound, volume, s
             complete();
           }
         };
-        const restart = () => {
-          lastShaderFrame = -1;
-          sequence.totalTime(0, true);
-          phase('darkness');
-          position = 0;
-          began = document.hidden ? undefined : performance.now();
-          if (began !== undefined) audio.startOpening(time);
-        };
-        playback.current = { time, restart };
+        phase('darkness');
+        playback.current = { time };
         gsap.ticker.add(update);
         disposeTicker = () => gsap.ticker.remove(update);
-        restart();
+        update();
+        audio.startOpening(time);
       }, modal);
       if (!reduced && shader.current && ('ResizeObserver' in window)) {
         void import('./openingLight').then(({ createOpeningLight }) => {
@@ -150,19 +134,9 @@ export function Intro({ reduced, audio, sound, setSound, requestSound, volume, s
     };
   }, [audio, reduced, finish]);
 
-  const skip = () => {
-    audio.stopOpening();
-    finish();
-  };
-  const replay = () => {
-    if (!playback.current) return;
-    playback.current.restart();
-    if (!sound && readPreference('legacy-sound') === 'on') void requestSound();
-  };
-
   return (
-    <dialog ref={dialog} className="legacy-intro" data-reduced={reduced} aria-label="LEGACY opening"
-      onCancel={(event) => { event.preventDefault(); skip(); }}>
+    <dialog ref={dialog} className="legacy-intro" data-reduced={reduced} aria-label="LEGACY opening" aria-describedby="opening-status"
+      onCancel={(event) => event.preventDefault()}>
       <div className="intro-frame">
         <div className="intro-streaks" aria-hidden="true" />
         <div className="intro-shader" aria-hidden="true" ref={shader} />
@@ -172,12 +146,7 @@ export function Intro({ reduced, audio, sound, setSound, requestSound, volume, s
           <h2 className="intro-title"><span>Leave a legacy.</span></h2>
         </div>
       </div>
-      <div className="intro-actions">
-        <button className="intro-sound" type="button" onClick={() => setSound(!sound)}>{sound ? 'Mute' : 'Enable sound'}</button>
-        <label className="intro-volume">Volume <input type="range" min="0" max="1" step="0.05" value={volume} onChange={(event) => setVolume(Number(event.target.value))} /></label>
-        <button type="button" onClick={replay}>Replay intro</button>
-        <button type="button" className="intro-skip" autoFocus onClick={skip}>Skip intro</button>
-      </div>
+      <p className="sr-only" id="opening-status">Opening sequence. The storefront will open automatically.</p>
     </dialog>
   );
 }

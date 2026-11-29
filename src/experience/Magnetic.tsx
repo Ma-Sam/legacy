@@ -1,3 +1,4 @@
+import { motionTokens } from './motionTokens';
 import type { ButtonHTMLAttributes, PointerEvent, ReactNode } from 'react';
 import { Link, type LinkProps } from 'react-router-dom';
 import { useExperience } from './context';
@@ -12,8 +13,8 @@ function useMagnetic() {
       if (!pointer || reduced || event.pointerType === 'touch') return;
       const target = event.currentTarget;
       const rect = target.getBoundingClientRect();
-      target.style.setProperty('--mag-x', `${(event.clientX - rect.left - rect.width / 2) * 0.19}px`);
-      target.style.setProperty('--mag-y', `${(event.clientY - rect.top - rect.height / 2) * 0.25}px`);
+      target.style.setProperty('--mag-x', `${(event.clientX - rect.left - rect.width / 2) * motionTokens.magneticX}px`);
+      target.style.setProperty('--mag-y', `${(event.clientY - rect.top - rect.height / 2) * motionTokens.magneticY}px`);
     },
     onPointerLeave(event: PointerEvent<HTMLElement>) {
       event.currentTarget.style.removeProperty('--mag-x');

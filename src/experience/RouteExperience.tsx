@@ -1,6 +1,7 @@
 import { Suspense, useLayoutEffect, useRef, type ReactNode } from 'react';
 import { useLocation, useNavigationType } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import { motionTokens } from './motionTokens';
 import { BrandMark } from './BrandMark';
 import { useExperience } from './context';
 
@@ -20,7 +21,7 @@ export function RouteExperience({ children }: { children: ReactNode }) {
 
   return (
     <main id="main-content" className="flex-1 pt-16" tabIndex={-1} ref={main}>
-      <Suspense fallback={<p role="status" className="route-loading">Loading the storefront…</p>}>
+      <Suspense fallback={<p role="status" className="route-loading"><BrandMark /><span>Loading the storefront...</span></p>}>
         <RoutePosition locationKey={location.key} sync={() => {
           const last = previous.current;
           if (last?.key === location.key) return;
@@ -31,7 +32,7 @@ export function RouteExperience({ children }: { children: ReactNode }) {
           if (!last || (last.pathname === location.pathname && navigation !== 'POP')) return;
           window.scrollTo({ top: y, behavior: 'instant' });
           main.current?.focus({ preventScroll: true });
-          play(location.pathname === '/shop' ? 'collection' : 'route');
+          play(location.pathname === '/shop' ? 'collection' : location.pathname.startsWith('/product/') ? 'product' : 'route');
         }} save={(y) => {
           positions.current.set(location.key, y);
           if (positions.current.size > 100) {
@@ -41,14 +42,23 @@ export function RouteExperience({ children }: { children: ReactNode }) {
         }}>
           {children}
           {!reduced && location.key !== 'default' && !location.hash && (
-            <motion.div key={location.pathname} className="route-mask" aria-hidden="true"
-              initial={{ clipPath: 'inset(0% 0% 0% 0%)' }} animate={{ clipPath: 'inset(0% 0% 100% 0%)' }}
-              transition={{ duration: 0.38, ease: [0.76, 0, 0.24, 1] }}><BrandMark /></motion.div>
+            <CinematicMask key={location.pathname} label={location.pathname.startsWith('/product/')
+              ? 'Product study' : location.pathname.split('/').filter(Boolean)[0] ?? 'Home'} />
           )}
         </RoutePosition>
       </Suspense>
     </main>
   );
+}
+
+export function CinematicMask({ label }: { label: string }) {
+  return <motion.div className="route-mask" aria-hidden="true"
+    initial={{ clipPath: 'inset(0% 0% 0% 0%)' }}
+    animate={{ clipPath: ['inset(0% 0% 0% 0%)', 'inset(0% 0% 0% 0%)', 'inset(0% 0% 100% 0%)'] }}
+    transition={{ duration: motionTokens.mask, times: [0, 0.23, 1], ease: [...motionTokens.easing] }}>
+    <motion.div className="route-mask-brand" initial={{ y: 24, opacity: 0.4 }} animate={{ y: 0, opacity: 1 }}
+      transition={{ duration: motionTokens.quick }}><BrandMark /><span>{label}</span></motion.div>
+  </motion.div>;
 }
 
 function RoutePosition({ locationKey, sync, save, children }: {

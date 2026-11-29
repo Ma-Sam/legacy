@@ -190,7 +190,7 @@ function ProductContent({ id }: { id?: string }) {
             {/* Add to Cart / Buy Now */}
             <div className="flex flex-col sm:flex-row gap-4 mb-8">
               <button
-                onClick={handleAddToCart} data-cursor="ADD"
+                onClick={handleAddToCart} data-cursor="ADD TO BAG"
                 className="flex-1 py-4 px-8 border border-black text-black font-medium hover:bg-black hover:text-white transition-colors relative"
               >
                 {showAddedMessage ? (
