@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { motionTokens } from './motionTokens';
 import { interaction } from './interaction';
 
-export type CursorState = 'DEFAULT' | 'VIEW' | 'SHOP' | 'EXPLORE' | 'DRAG' | 'PLAY' | 'ADD' | 'ADD TO BAG' | 'CLOSE' | 'NEXT' | 'PREVIOUS' | 'REVEAL' | 'ROTATE' | 'ZOOM';
+export type CursorState = 'DEFAULT' | 'VIEW' | 'SHOP' | 'EXPLORE' | 'DRAG' | 'PLAY' | 'ADD' | 'ADD TO BAG' | 'CLOSE' | 'NEXT' | 'PREVIOUS' | 'REVEAL' | 'ROTATE' | 'ZOOM' | 'DISCOVER';
 
 export function Cursor() {
   const [surface, setSurface] = useState<HTMLElement>(() => document.body);
@@ -33,15 +34,15 @@ export function Cursor() {
     const step = (frame: typeof interaction.frame) => {
       const held = frame.pressed;
       root.toggleAttribute('data-pressed', held);
-      vx = (vx + (tx - x) * .18) * .62;
-      vy = (vy + (ty - y) * .18) * .62;
+      vx = (vx + (tx - x) * motionTokens.cursorEase) * .62;
+      vy = (vy + (ty - y) * motionTokens.cursorEase) * .62;
       x += vx; y += vy;
       trailX += (x - trailX) * .19;
       trailY += (y - trailY) * .19;
       root.style.transform = `translate3d(${x}px,${y}px,0)`;
       tail.style.transform = `translate3d(${trailX - x}px,${trailY - y}px,0) translate(-50%,-50%)`;
-      root.style.setProperty('--cursor-stretch', String(1 + Math.min(.53, frame.speed * .18)));
-      root.style.setProperty('--cursor-squash', String(1 - Math.min(.32, frame.speed * .095)));
+      root.style.setProperty('--cursor-stretch', String(1 + Math.min(.24, frame.speed * .10)));
+      root.style.setProperty('--cursor-squash', String(1 - Math.min(.15, frame.speed * .06)));
       root.style.setProperty('--cursor-angle', `${frame.direction}rad`);
     };
     const move = (event: PointerEvent) => {

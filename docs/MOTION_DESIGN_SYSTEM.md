@@ -20,3 +20,7 @@ The cursor is mounted for fine pointers with full motion. It follows pointer int
 Kinetic lines add pointer and scroll-velocity response, restrained stretch and variable weight where the font supports it. SplitType skips Arabic script, and the Arabic run carries its language and direction without added character spacing. The cursor adapts to pointer direction, and the route reveal uses a folded polygon and depth movement with the existing timing token.
 
 Spotlight, fluid, particle and cloth studies avoid interactions that convey required commerce information only by motion. The collection strip keeps native overflow with drag inertia and wrapping arrow destinations. Keyboard and touch retain the ordinary controls.
+
+## TRACE REMAINS
+
+The live wordmark stays stable. A separate outline echo tracks opposite the pointer velocity and decays with a 160 ms time constant. Only the visible signature subscribes to the shared scheduler. Cursor inertia uses the existing centralized token and the fluid highlight approaches its target with a 140 ms time constant. The opening still uses the shared score cues at 0, 1, 2, 3, 4 and 5 seconds.

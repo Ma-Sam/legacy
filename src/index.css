@@ -3,6 +3,7 @@
 @import "./experience/legacy.css";
 @import "./experience/phase03.css";
 @import "./experience/phase04.css";
+@import "./experience/trace.css";
 
 @theme {
   --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;

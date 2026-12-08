@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
@@ -18,6 +19,7 @@ export default defineConfig({
     },
   ],
   base: '/legacy/',
+  define: { __LEGACY_HAS_MASTER__: existsSync(new URL('./public/legacy-logo.png', import.meta.url)) },
   build: {
     rollupOptions: {
       output: {

@@ -50,3 +50,13 @@ The homepage now includes a shared input and audio-reactivity scheduler, elastic
 - The wardrobe shows sample geometry and catalog sizes. Verified garment GLBs, color data and original brand mark are pending. The rack selection and rotation are interactive, with no assembly of verified garment components.
 - The route reveal uses a folded mask and depth animation. Outgoing navigation retains the existing branded loading state. A liquid simulation between live outgoing and incoming pages is outside this implementation.
 - Demo authentication, checkout and newsletter behavior remain in place.
+
+## TRACE REMAINS release
+
+The homepage stages After Hours against obsidian negative space and gives the signature a directional outline echo. The opening uses the existing five-second score and adds architectural silhouettes and bass-driven light diffusion. The hero uses Phase 04 velocity feedback with a new GLSL metallic presentation pass. The catalog and wardrobe still use the existing inventory and shopping flow. Product page headings and size-selection semantics were refined. The unused Drei dependency was removed, clearing its transitive production audit findings.
+
+See [art direction](LUXURY_ART_DIRECTION.md), [materials](MATERIAL_SYSTEM.md), [lighting](CINEMATIC_LIGHTING_SYSTEM.md) and [measured frame intervals](WEBGL_PERFORMANCE_REPORT.md). Browser captures are in [screenshots](screenshots/).
+
+The official logo, catalog photography and garment GLBs remain outstanding. The new lighting uses procedural reflections. Optical refraction of the live page, logo-specific GPU reconstruction, synchronized live outgoing page compositing and a general-purpose volumetric lighting stack remain outside this release.
+
+Chrome testing confirmed a five-second document opening, no intro replay during shopping route changes, live shader output, a decaying pointer echo and nonzero analyser data after trusted browser activation. The 390 × 844 touch and reduced-motion run used the 780-pixel image without a fluid canvas or horizontal overflow. Both the desktop and mobile flows selected XS, added one item to the cart and reached the checkout form without uncaught errors. The production build and lint passed and the production audit returned zero findings.

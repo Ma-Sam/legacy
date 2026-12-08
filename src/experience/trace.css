@@ -1,0 +1,103 @@
+﻿:root {
+  --obsidian: #080808;
+  --carbon: #111;
+  --graphite: #1c1c1c;
+  --charcoal: #292929;
+  --gunmetal: #414141;
+  --platinum: #a8a8a8;
+  --silver: #c0c0c0;
+  --pearl: #f3f3f3;
+}
+
+.phase-nav {
+  background: var(--obsidian);
+  color: var(--pearl);
+  border-bottom-color: #ffffff20;
+  transition: background-color .38s, border-color .38s;
+}
+.phase-nav[data-entrance=true] {
+  background: linear-gradient(110deg, #080808, #1c1c1c 70%, #111);
+  border-bottom-color: #ffffff12;
+}
+.phase-nav :is(a, button):hover { text-decoration: underline; text-underline-offset: .35em; }
+.phase-nav .brand-mark { filter: drop-shadow(0 0 1px #fff8); }
+
+.legacy-home, .phase-collection, .phase-final { background: var(--pearl); }
+.phase-entrance {
+  min-height: calc(100svh - 64px);
+  padding-block: 4rem 8rem;
+  background: var(--obsidian);
+}
+.phase-entrance .hero-photo { inset-inline-start: 23%; width: 77%; }
+.phase-entrance .hero-photo img { object-position: 70% 43%; filter: grayscale(1); }
+.phase-entrance::after {
+  background: linear-gradient(90deg, #080808 14%, #080808ed 24%, #08080843 57%, transparent 82%),
+    linear-gradient(0deg, #080808 0%, #08080824 45%, transparent 70%);
+}
+.phase-entrance h1 { font-size: clamp(5rem, 14vw, 14rem); margin-block: .16em .08em; }
+.hero-inner > .eyebrow { color: var(--silver); }
+.hero-inner .hero-signature {
+  margin-bottom: 2rem;
+  font: 500 clamp(.82rem, 1.4vw, 1.15rem) var(--legacy-mono);
+  letter-spacing: .3em;
+}
+.hero-bottom { border-top: 1px solid #ffffff43; padding-top: .65rem; }
+.hero-bottom > span { color: var(--silver); }
+.hero-fluid { opacity: .63; }
+.phase-manifesto {
+  background: var(--obsidian);
+  padding-block: clamp(5.5rem, 13vw, 13rem);
+}
+.phase-manifesto .eyebrow { color: var(--platinum); }
+.phase-manifesto h2 { font-size: clamp(2.45rem, 9.5vw, 11rem); }
+.trace-signature { position: relative; display: inline-block; isolation: isolate; }
+.trace-echo {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: var(--echo-opacity, 0);
+  transform: translate(var(--echo-x, 0px), var(--echo-y, 0px));
+  color: transparent;
+  -webkit-text-stroke: 1px var(--platinum);
+}
+.phase-details { background: #e4e4e4; }
+.product-showroom-title { font-size: clamp(2.4rem, 5vw, 5rem); line-height: .96; letter-spacing: -.065em; font-weight: 800; }
+.product-showroom-title:lang(ar) { letter-spacing: normal; }
+.viewer-stage > .product-art:not(img) { background: radial-gradient(ellipse at 48% 36%, var(--pearl), var(--silver) 86%); }
+.viewer-stage > .product-art:not(img) svg { filter: drop-shadow(0 16px 13px #0005); }
+.creative-cursor .cursor-tail { width: 15px; height: 15px; opacity: .24; }
+.creative-cursor[data-state=REVEAL] .cursor-label { width: 58px; height: 58px; }
+.phase-philosophy { color: var(--pearl); background: var(--graphite); }
+.final-brand .trace-signature { margin-block: 1rem; letter-spacing: .22em; font-family: var(--legacy-mono); }
+.latest > picture { position: absolute; inset: 0; z-index: 0; overflow: hidden; }
+.latest > picture > img { width: 100%; height: 100%; object-fit: cover; object-position: 66% center; }
+.intro-architecture {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0;
+  background: linear-gradient(90deg, #080808 0 22%, transparent 22% 78%, #111 78%),
+    radial-gradient(ellipse at 63% 65%, #292929, #080808 55%, #000 78%);
+}
+.intro-title { color: var(--pearl); text-shadow: 0 0 var(--intro-energy, 0px) #c0c0c0; }
+.route-mask { background: radial-gradient(ellipse at 65% 85%, var(--graphite), var(--obsidian) 70%); }
+.route-mask::after { height: 1px; clip-path: none; background: linear-gradient(90deg, transparent, var(--silver), transparent); }
+
+@media (max-width: 760px) {
+  .phase-entrance { padding-block: 3rem 8.5rem; }
+  .phase-entrance .hero-photo { inset-inline-start: 0; width: 100%; }
+  .phase-entrance .hero-photo img { object-position: 69% center; }
+  .phase-entrance::after { background: linear-gradient(0deg, #080808 4%, #080808b3 30%, #08080814 72%); }
+  .phase-entrance h1 { font-size: clamp(4.5rem, 17vw, 8rem); }
+  .hero-bottom > span, .hero-bottom a { font-size: .64rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .phase-nav { transition: none; }
+  .trace-echo, .intro-architecture { display: none; }
+}
+
+.intro-mark .brand-name { font-size: clamp(3.5rem, 15vw, 13rem); }
+@media (max-width: 760px) {
+  .phase-entrance .hero-photo img { object-position: 79% center; }
+}

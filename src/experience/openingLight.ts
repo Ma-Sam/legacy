@@ -5,10 +5,11 @@ export function createOpeningLight(host: HTMLElement) {
   const { gl } = renderer;
   if (!gl) return;
   const time = { value: 0 };
+  const bass = { value: 0 };
   const geometry = new Triangle(gl);
   const program = new Program(gl, {
     transparent: true,
-    uniforms: { uTime: time },
+    uniforms: { uTime: time, uBass: bass },
     vertex: `
       attribute vec2 uv, position;
       varying vec2 vUv;
@@ -16,7 +17,7 @@ export function createOpeningLight(host: HTMLElement) {
     `,
     fragment: `
       precision mediump float;
-      uniform float uTime;
+      uniform float uTime, uBass;
       varying vec2 vUv;
       void main() {
         vec2 p = vUv - .5;
@@ -25,8 +26,10 @@ export function createOpeningLight(host: HTMLElement) {
         float edge = exp(-wave * wave);
         float impact = exp(-6. * abs(t - 2.));
         float gate = smoothstep(.8, 1.2, t) * (1. - smoothstep(3.5, 4.2, t));
-        float flicker = .6 + .4 * sin(23. * p.x - t * 9.);
-        float light = edge * gate * (.11 * flicker + .29 * impact) * (1. - smoothstep(.05, .57, length(p)));
+        float diffusion = exp(-wave * wave * .08);
+        float flicker = .84 + .16 * sin(17. * p.x - t * 3.);
+        float light = (edge * (.13 * flicker + .19 * impact) + diffusion * (.05 + uBass * .14))
+          * gate * (1. - smoothstep(.05, .57, length(p)));
         gl_FragColor = vec4(.83, .83, .83, light);
       }
     `,
@@ -40,9 +43,10 @@ export function createOpeningLight(host: HTMLElement) {
   resize();
 
   return {
-    render(seconds: number) {
+    render(seconds: number, energy: number) {
       if (gl.isContextLost()) return;
       time.value = seconds;
+      bass.value = energy;
       renderer.render({ scene: mesh });
     },
     dispose() {

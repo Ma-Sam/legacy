@@ -11,4 +11,6 @@ export const motionTokens = {
   cursorEase: 0.23,
   magneticX: 0.19,
   magneticY: 0.25,
+  traceDecay: 0.16,
+  materialResponse: 0.14,
 };

@@ -16,3 +16,7 @@ Authentication, order and payment processing, and the newsletter are demonstrati
 The closing particle echo samples the supplied logo when available. With the original PNG absent, the canvas uses the documented temporary text stencil and the real storefront mark remains the existing text fallback. Campaign particles sample the supplied campaign WebP. The cloth grid is a separate simulation and carries no garment-fit or fabric-accuracy claim.
 
 The wardrobe currently uses labeled sample geometry. Supply one model URL per catalog item and verified size and color data before displaying real garment geometry or color variants. The current catalog supplies sizes only.
+
+## TRACE REMAINS assets
+
+The release still ships the existing After Hours campaign image and its smaller derivative. Add the approved logo master at public/legacy-logo.png to include it at build time. Until then, the app renders the documented wordmark fallback without requesting a missing file. Catalog photography, material close-ups and approved garment GLBs remain outstanding. The existing illustrations and sample geometry are labeled in their storefront contexts.

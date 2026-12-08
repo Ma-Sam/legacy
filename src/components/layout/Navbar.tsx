@@ -33,6 +33,14 @@ export default function Navbar() {
     ['/auth', user ? user.name : t('nav.signIn')],
   ];
 
+  const [atEntrance, setAtEntrance] = useState(true);
+  useEffect(() => {
+    const update = () => setAtEntrance(window.scrollY < 24);
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    return () => window.removeEventListener('scroll', update);
+  }, []);
+
   useEffect(() => () => clearTimeout(timer.current), []);
 
   const close = (immediate = false) => {
@@ -62,7 +70,7 @@ export default function Navbar() {
   }, []);
 
   return <>
-    <nav aria-label="Primary navigation" className="fixed top-0 left-0 right-0 z-50 legacy-nav phase-nav">
+    <nav aria-label="Primary navigation" data-entrance={location.pathname === '/' && atEntrance} className="fixed top-0 left-0 right-0 z-50 legacy-nav phase-nav">
       <Link to="/" aria-label="LEGACY home"><BrandMark /></Link>
       <MagneticLink to="/shop" className="phase-shop" cursor="SHOP" data-cursor-preview={preview}>{t('nav.shop')}</MagneticLink>
       <div className="phase-nav-controls">

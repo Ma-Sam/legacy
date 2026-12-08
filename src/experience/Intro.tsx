@@ -66,7 +66,7 @@ export function Intro({ reduced, audio, finish }: IntroProps) {
             if (light && elapsed >= openingCues.streaks - 0.1 && elapsed <= openingCues.transition
               && elapsed - lastShaderFrame >= 1 / 16) {
               lastShaderFrame = elapsed;
-              light.render(elapsed);
+              light.render(elapsed, interaction.frame.bass);
             }
           },
         });
@@ -79,6 +79,7 @@ export function Intro({ reduced, audio, finish }: IntroProps) {
           .call(phase, ['transition'], openingCues.transition);
         if (!reduced) {
           sequence
+            .to('.intro-architecture', { opacity: 1, duration: 1.15 }, openingCues.streaks)
             .to('.intro-shader', { opacity: 1, duration: 0.2 }, openingCues.streaks)
             .to('.intro-shader', { opacity: 0, duration: 0.25 }, openingCues.transition)
             .fromTo('.intro-streaks', { xPercent: -30, opacity: 0 }, { immediateRender: false, xPercent: 24, opacity: 0.7, duration: 0.78, ease: 'power2.out' }, openingCues.streaks)
@@ -107,7 +108,7 @@ export function Intro({ reduced, audio, finish }: IntroProps) {
       }, modal);
       if (!reduced && shader.current && ('ResizeObserver' in window)) {
         void import('./openingLight').then(({ createOpeningLight }) => {
-          if (!cancelled && shader.current) light = createOpeningLight(shader.current);
+          if (!cancelled && !completed && shader.current) light = createOpeningLight(shader.current);
         }).catch(() => {});
       }
     }).catch(() => {});
@@ -127,12 +128,13 @@ export function Intro({ reduced, audio, finish }: IntroProps) {
     <dialog ref={dialog} className="legacy-intro" data-reduced={reduced} aria-label="LEGACY opening" aria-describedby="opening-status"
       onCancel={(event) => event.preventDefault()}>
       <div className="intro-frame">
+        <div className="intro-architecture" aria-hidden="true" />
         <div className="intro-streaks" aria-hidden="true" />
         <div className="intro-shader" aria-hidden="true" ref={shader} />
         <div className="intro-grain" aria-hidden="true" />
         <div className="intro-lockup">
           <div className="intro-mark"><BrandMark /></div>
-          <h2 className="intro-title"><span>Leave a legacy.</span></h2>
+          <h2 className="intro-title"><span>TRACE REMAINS</span></h2>
         </div>
       </div>
       <p className="sr-only" id="opening-status">Opening sequence. The storefront will open automatically.</p>

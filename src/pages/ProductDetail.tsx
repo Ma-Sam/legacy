@@ -125,7 +125,7 @@ function ProductContent({ id }: { id?: string }) {
             <p className="text-sm text-gray-500 uppercase tracking-wider mb-2">
               {product.category}
             </p>
-            <h1 className="text-3xl md:text-4xl font-bold tracking-tight mb-4">
+            <h1 className="product-showroom-title mb-4">
               {product.name}
             </h1>
             <p className="text-2xl font-medium mb-6">
@@ -149,6 +149,7 @@ function ProductContent({ id }: { id?: string }) {
                   <button
                     key={size}
                     onClick={() => setSelectedSize(size)}
+                    aria-pressed={selectedSize === size}
                     className={`min-w-[3rem] px-4 py-3 border text-sm font-medium transition-colors ${
                       selectedSize === size
                         ? 'bg-black text-white border-black'

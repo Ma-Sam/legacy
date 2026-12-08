@@ -15,6 +15,7 @@ const sk: Record<string, string> = {
   // Navbar
   'nav.home': 'Domov',
   'nav.shop': 'Obchod',
+  'nav.cart': 'Košík',
   'nav.signIn': 'Prihlásiť sa',
   'nav.signOut': 'Odhlásiť sa',
   'nav.greeting': 'Ahoj',
@@ -234,6 +235,7 @@ const en: Record<string, string> = {
   // Navbar
   'nav.home': 'Home',
   'nav.shop': 'Shop',
+  'nav.cart': 'Cart',
   'nav.signIn': 'Sign In',
   'nav.signOut': 'Sign Out',
   'nav.greeting': 'Hey',

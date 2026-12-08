@@ -1,4 +1,5 @@
 import { Mesh, Program, RenderTarget, Renderer, Triangle } from 'ogl';
+import { motionTokens } from '../motionTokens';
 import type { StudyRenderer } from './Surface';
 
 const vertex = `
@@ -36,13 +37,19 @@ void main(){
 const finish = `
 precision mediump float;
 uniform sampler2D uState;
-uniform float uBass;
+uniform float uBass, uLight;
 varying vec2 vUv;
 void main(){
   vec3 field=texture2D(uState,vUv).rgb;
-  float seams=length(field.rg-.5);
-  float glow=clamp(field.b*.64+seams*.5,0.,.56);
-  gl_FragColor=vec4(vec3(.64+uBass*.18),glow);
+  vec2 flow=field.rg*2.-1.;
+  vec2 reflected=vUv+flow*.18;
+  float incidence=reflected.x*.58-reflected.y*.42-uLight;
+  float key=exp(-incidence*incidence*43.);
+  float rimDistance=(incidence+.13)*14.;
+  float rim=exp(-rimDistance*rimDistance);
+  float silver=.26+.53*key+.15*rim+uBass*.06;
+  float opacity=min(.52,field.b*(.33+.47*key)+length(flow)*.1);
+  gl_FragColor=vec4(vec3(silver),opacity);
 }
 `;
 
@@ -58,6 +65,7 @@ export function createFluid(host: HTMLElement): StudyRenderer | undefined {
   const geometry = new Triangle(gl);
   const state = { value: input.texture };
   const bass = { value: 0 };
+  const light = { value: .1 };
   const point = { value: [0.5, 0.5] };
   const impulse = { value: [0, 0] };
   const strength = { value: 0 };
@@ -68,7 +76,7 @@ export function createFluid(host: HTMLElement): StudyRenderer | undefined {
     uState: state, uBass: bass, uPoint: point, uImpulse: impulse, uStrength: strength, uClock: clock,
     uDt: dt, uInit: initialize, uTexel: { value: [1 / quality, 1 / quality] },
   } });
-  const draw = new Program(gl, { vertex, fragment: finish, depthTest: false, depthWrite: false, uniforms: { uState: state, uBass: bass } });
+  const draw = new Program(gl, { vertex, fragment: finish, depthTest: false, depthWrite: false, uniforms: { uState: state, uBass: bass, uLight: light } });
   const sim = new Mesh(gl, { geometry, program: simulation });
   const plane = new Mesh(gl, { geometry, program: draw });
   const canvas = gl.canvas as HTMLCanvasElement;
@@ -82,12 +90,14 @@ export function createFluid(host: HTMLElement): StudyRenderer | undefined {
       if (gl.isContextLost()) return;
       if (software) {
         elapsed += delta;
-        if (elapsed < .05) return;
+        if (elapsed < .075) return;
         delta = Math.min(.075, elapsed);
         elapsed = 0;
       }
-      const width = Math.round(Math.min(software ? 320 : 820, bounds.width * frame.quality));
-      const height = Math.round(Math.min(software ? 200 : 540, bounds.height * frame.quality));
+      const scale = Math.min(frame.quality * Math.min(devicePixelRatio, 1.5),
+        (software ? 240 : 820) / bounds.width, (software ? 140 : 540) / bounds.height);
+      const width = Math.max(1, Math.round(bounds.width * scale));
+      const height = Math.max(1, Math.round(bounds.height * scale));
       const resized = width !== oldWidth || height !== oldHeight;
       if (resized) {
         renderer.setSize(width, height);
@@ -99,10 +109,14 @@ export function createFluid(host: HTMLElement): StudyRenderer | undefined {
       impulse.value[0] = Math.max(-1, Math.min(1, frame.vx * .5));
       impulse.value[1] = Math.max(-1, Math.min(1, -frame.vy * .5));
       strength.value = x > 0 && x < 1 && y > 0 && y < 1
-        ? Math.min(1, frame.speed * .34 + (frame.pressed ? .3 : 0) + frame.bass * .24) : 0;
+        ? Math.min(1, frame.speed * .27 + frame.acceleration * .12 + frame.click * .2
+          + Math.min(frame.duration / 700, .24) + frame.bass * .2) : 0;
       energy = energy * .91 + strength.value * .09;
       if (!resized && !initialize.value && energy < .003 && strength.value < .003) return;
-      bass.value += (frame.bass - bass.value) * .16;
+      const response = 1 - Math.exp(-delta / motionTokens.materialResponse);
+      bass.value += (frame.bass - bass.value) * response;
+      const incidence = .1 + Math.max(-.25, Math.min(.25, (x - .5) * .35 + frame.scrollVelocity * .07));
+      light.value += (incidence - light.value) * response;
       dt.value = delta;
       clock.value += delta;
       state.value = input.texture;

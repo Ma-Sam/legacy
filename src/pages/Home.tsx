@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
-import type { PointerEvent } from 'react';
 import { MagneticButton, MagneticLink } from '../experience/Magnetic';
-import { ImageReveal, AnimatedMarquee, LiquidDistortion, MaskedText, NoiseOverlay, RGBShift, ScrambleText, TextReveal } from '../experience/Effects';
-import { HorizontalGallery, ImageSequence, KineticTypography, MotionBlur, PinnedSection, ScrollProgress } from '../experience/StoryPrimitives';
+import { ImageReveal, MaskedText, TextReveal } from '../experience/Effects';
+import { HorizontalGallery, ImageSequence, MotionBlur, PinnedSection, ScrollProgress } from '../experience/StoryPrimitives';
 import { useStoryMotion } from '../experience/MotionEngine';
 import { useExperience } from '../experience/context';
 import { Surface } from '../experience/creative/Surface';
 import { Spotlight } from '../experience/creative/Spotlight';
 import { Wardrobe } from '../experience/creative/Wardrobe';
 import { interaction } from '../experience/interaction';
+import { TraceSignature } from '../experience/TraceSignature';
 import { BrandMark } from '../experience/BrandMark';
 import { products } from '../data/products';
 import ProductArt from '../components/products/ProductArt';
@@ -29,7 +29,7 @@ const sequence = looks.map(({ focus, title }) => ({ src: campaign, alt: `${edito
 
 export default function Home() {
   const root = useRef<HTMLDivElement>(null);
-  const { play, pointer, reduced } = useExperience();
+  const { play, reduced } = useExperience();
   const { t } = useLanguage();
   const [look, setLook] = useState(0);
   const [subscribed, setSubscribed] = useState(false);
@@ -56,33 +56,26 @@ export default function Home() {
     return () => observe.disconnect();
   }, [play, reduced]);
 
-  const aimLight = (event: PointerEvent<HTMLElement>) => {
-    if (reduced || !pointer || event.pointerType === 'touch') return;
-    const target = event.currentTarget;
-    const bounds = target.getBoundingClientRect();
-    target.style.setProperty('--light-x', `${(event.clientX - bounds.left) / bounds.width * 100}%`);
-    target.style.setProperty('--light-y', `${(event.clientY - bounds.top) / bounds.height * 100}%`);
-  };
-
   return <div className="legacy-home phase-home" ref={root} data-visible={visible}>
     <ScrollProgress />
-    <section className="legacy-hero phase-entrance" id="entrance" onPointerMove={aimLight}>
+    <section className="legacy-hero phase-entrance" id="entrance">
       <picture className="hero-photo"><source media="(max-width: 760px)" srcSet={small} />
         <img src={campaign} alt={editorialAlt} fetchPriority="high" width="1536" height="1024" data-parallax />
       </picture>
-      <div className="hero-light" aria-hidden="true" /><Surface study="fluid" className="hero-fluid" /><NoiseOverlay />
+      <Surface study="fluid" className="hero-fluid" />
       <div className="hero-inner">
-        <p className="eyebrow">Independent streetwear / Drop 01</p>
-        <h1><MaskedText><BrandMark /></MaskedText></h1>
+        <p className="eyebrow">After Hours / Drop 01</p>
+        <h1><BrandMark /></h1>
+        <p className="hero-signature"><TraceSignature /></p>
         <MagneticLink to="/shop" className="legacy-cta light" cursor="SHOP" arrow>{t('home.shopCollection')}</MagneticLink>
       </div>
-      <div className="hero-bottom"><span>Campaign 01 / After Hours</span><MagneticLink to="/#manifesto" cursor="EXPLORE">Scroll to explore <span aria-hidden="true">↓</span></MagneticLink></div>
+      <div className="hero-bottom"><span>Every movement leaves a trace.</span><MagneticLink to="/#manifesto" cursor="EXPLORE">Scroll to explore <span aria-hidden="true">↓</span></MagneticLink></div>
     </section>
 
     <section id="manifesto" className="story-section manifesto phase-manifesto">
-      <p className="eyebrow"><ScrambleText text="The manifesto" /></p>
-      <h2><KineticTypography lines={["Don't follow trends.", 'Leave a legacy.']} /></h2>
-      <p>Heavy silhouettes. Clean lines. A uniform for the shape of your own life.</p>
+      <p className="eyebrow">The manifesto</p>
+      <h2><TraceSignature /></h2>
+      <p>Every movement leaves a trace.</p>
     </section>
 
     <PinnedSection id="collections">
@@ -90,7 +83,7 @@ export default function Home() {
       <HorizontalGallery>
         {featured.map((product, index) => <MagneticLink key={product.id} to={`/shop?category=${product.category}`}
           className="phase-gallery-card" cursor="SHOP" data-cursor-preview={index === 0 ? small : undefined}>
-          <div className={`gallery-image gallery-crop-${index}`} data-cursor={index === 0 ? "ZOOM" : undefined}>
+          <div className={`gallery-image gallery-crop-${index}`} data-cursor={index === 0 ? "DISCOVER" : undefined}>
             {index === 0 ? <img src={small} alt={editorialAlt} loading="lazy" width="780" height="520" /> : <ProductArt product={product} />}
           </div>
           <span className="gallery-caption"><small>{String(index + 1).padStart(2, '0')}</small>{t(`category.${product.category}`)} <span aria-hidden="true">↗</span></span>
@@ -101,7 +94,7 @@ export default function Home() {
     <section className="story-section phase-details" id="details">
       <div><p className="eyebrow">The details / Campaign study</p><h2><TextReveal>Form in focus.</TextReveal></h2>
         <p>A closer crop of the campaign silhouette. Fabric, stitching, and construction photography will accompany the official product imagery.</p></div>
-      <ImageReveal><MotionBlur><Spotlight image={campaign} alt="Campaign jacket silhouette" grid /></MotionBlur></ImageReveal>
+      <ImageReveal><MotionBlur><Spotlight image={campaign} alt="Campaign jacket silhouette" /></MotionBlur></ImageReveal>
       <div className="cloth-study">
         <div><p className="eyebrow">Material experiment</p><h3>Cloth under tension.</h3>
           <p>Drag the mesh to pull the fabric study. It settles under its own weight when released.</p></div>
@@ -119,7 +112,6 @@ export default function Home() {
       <div className="lookbook-content">
         <div className="lookbook-frame phase-lookbook-image">
           <ImageSequence images={sequence} current={look} />
-          <div className="lookbook-light" aria-hidden="true"><RGBShift src={small} alt="" loading="lazy" /></div>
           <MagneticLink className="lookbook-hotspot" to={`/product/${current.product.id}`} cursor="VIEW"
             aria-label={`View related catalog item: ${current.product.name}`} style={{ left: current.x, top: current.y }}>+</MagneticLink>
         </div>
@@ -147,14 +139,13 @@ export default function Home() {
     </section>
 
     <section className="story-section manifesto philosophy phase-philosophy" id="about">
-      <NoiseOverlay /><p className="eyebrow">The philosophy</p>
-      <h2><KineticTypography lines={['Built to leave', 'a mark.']} /></h2>
+      <p className="eyebrow">The philosophy</p>
+      <h2>Leave a mark.</h2>
       <p>We design around shape, weight, and the way a piece moves. The rest is up to you.</p>
-      <AnimatedMarquee text="WEAR YOUR LEGACY" />
     </section>
 
     <section className="story-section latest" id="store">
-      <LiquidDistortion><img src={campaign} alt={editorialAlt} loading="lazy" width="1536" height="1024" /></LiquidDistortion>
+      <picture><img src={campaign} alt={editorialAlt} loading="lazy" width="1536" height="1024" /></picture>
       <div><p className="eyebrow">The store</p><h2><TextReveal>Make it yours.</TextReveal></h2>
         <MagneticLink to="/shop" cursor="SHOP" className="legacy-cta light" arrow>Shop the collection</MagneticLink></div>
     </section>
@@ -168,7 +159,7 @@ export default function Home() {
           <MagneticButton className="legacy-cta" type="submit" arrow>{t('home.subscribe')}</MagneticButton></div>
         <p role="status">{subscribed ? 'Demo signup complete. No email was sent.' : 'Demo newsletter signup'}</p>
       </form>
-      <div className="final-brand"><Surface study="mark" className="final-particles" /><MaskedText><BrandMark /></MaskedText></div>
+      <div className="final-brand"><Surface study="mark" className="final-particles" /><MaskedText><BrandMark /></MaskedText><TraceSignature /></div>
     </section>
   </div>;
 }
